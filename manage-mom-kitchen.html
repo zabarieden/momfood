@@ -52,10 +52,6 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 22px;margin-bottom:60px}
 .grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr 1fr}.grid2>:first-child{grid-column:1/-1}}
-.ltabs{display:flex;gap:6px;margin-top:20px;border-bottom:2px solid var(--line)}
-.ltab{border:0;background:none;padding:10px 16px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--soft)}
-.ltab.on{color:var(--accent);border-color:var(--accent)}
-.ltab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-inline-start:5px;vertical-align:middle}
 .lpane{display:none}.lpane.on{display:block}
 .imgbox{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .imgbox img{width:120px;height:90px;object-fit:cover;border-radius:10px}
@@ -66,9 +62,8 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 
 /* categories */
 .catcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-.catgrid{display:grid;grid-template-columns:70px 1fr 1fr 1fr 80px;gap:8px}
+.catgrid{display:grid;grid-template-columns:70px 1fr 80px;gap:8px}
 .catgrid input{padding:9px}
-@media(max-width:700px){.catgrid{grid-template-columns:70px 1fr 80px}.catgrid .n{grid-column:1/-1}}
 .catcard .row{margin-top:8px;justify-content:flex-end}
 
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
@@ -124,12 +119,6 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
           </div>
           <button class="btn small danger hidden" id="removeImg">הסרת תמונה</button>
         </div>
-
-        <div class="ltabs">
-          <button class="ltab on" data-l="he">עברית<span class="dot hidden"></span></button>
-          <button class="ltab" data-l="en">English<span class="dot hidden"></span></button>
-          <button class="ltab" data-l="es">Español<span class="dot hidden"></span></button>
-        </div>
         <div id="lpanes"></div>
 
         <label class="switch"><input type="checkbox" id="f_visible" checked> מוצג באתר</label>
@@ -143,7 +132,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 
     <!-- categories -->
     <section id="catsView" class="hidden">
-      <p class="hint" style="margin-top:0">שם בכל שפה, אימוג׳י וסדר תצוגה (מספר קטן = מוצג קודם).</p>
+      <p class="hint" style="margin-top:0">אימוג׳י, שם הקטגוריה וסדר תצוגה (מספר קטן = מוצג קודם).</p>
       <div class="list" id="clist"></div>
     </section>
   </div>
@@ -159,7 +148,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
-const LANGS = [['he','עברית','rtl'],['en','English','ltr'],['es','Español','ltr']];
+const LANGS = [['he','עברית','rtl']];
 
 let KEY = new URLSearchParams(location.hash.slice(1)).get('key') || store.get('momfood_admin_key');
 let cats = [], recipes = [], editing = null, imageUrl = null, q = '';
@@ -167,8 +156,8 @@ let cats = [], recipes = [], editing = null, imageUrl = null, q = '';
 function toast(msg, err){ const el = $('#toast'); el.textContent = msg; el.className = 'show' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', 2600); }
 async function rpc(fn, args){ const { data, error } = await sb.rpc(fn, { p_key: KEY, ...args }); if (error) throw error; return data; }
 function fail(e){ console.error(e); toast('שגיאה: ' + (e.message || e), true); }
-const title = r => r.title_he || r.title_en || r.title_es || '(ללא שם)';
-const catLabel = c => c ? `${c.emoji||''} ${c.name_he || c.name_en || c.name_es}` : 'ללא קטגוריה';
+const title = r => r.title_he || '(ללא שם)';
+const catLabel = c => c ? `${c.emoji||''} ${c.name_he}` : 'ללא קטגוריה';
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
@@ -191,7 +180,7 @@ async function loadAll(){
 
 /* ---------- recipes list ---------- */
 function renderRecipes(){
-  const list = recipes.filter(r => !q || ['title_he','title_en','title_es'].some(f => (r[f]||'').toLowerCase().includes(q)));
+  const list = recipes.filter(r => !q || (r.title_he||'').toLowerCase().includes(q));
   const el = $('#rlist');
   if (!list.length) { el.innerHTML = '<div class="center">אין עדיין מתכונים. לחצי על "מתכון חדש" 🙂</div>'; return; }
   el.innerHTML = list.map(r => {
@@ -227,7 +216,7 @@ async function recipeAction(a, id, btn){
 function buildPanes(){
   $('#lpanes').innerHTML = LANGS.map(([l, name, dir]) => `
     <div class="lpane ${l==='he'?'on':''}" data-l="${l}" dir="${dir}">
-      <label>שם המתכון (${name})</label><input type="text" id="f_title_${l}">
+      <label>שם המתכון</label><input type="text" id="f_title_${l}">
       <label>תיאור קצר</label><input type="text" id="f_description_${l}">
       <label>מצרכים <span class="hint">– מצרך בכל שורה, כמות בהתחלה (למשל: 2 כוסות קמח). כותרת ביניים: התחילי ב-#</span></label>
       <textarea id="f_ingredients_${l}" rows="7"></textarea>
@@ -236,14 +225,6 @@ function buildPanes(){
       <label>💡 הטיפ של אמא</label>
       <textarea id="f_tips_${l}" rows="3" style="min-height:70px"></textarea>
     </div>`).join('');
-  $('#lpanes').addEventListener('input', updateDots);
-}
-document.querySelectorAll('.ltab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.ltab').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.lpane').forEach(p => p.classList.toggle('on', p.dataset.l === b.dataset.l));
-});
-function updateDots(){
-  document.querySelectorAll('.ltab').forEach(b => b.querySelector('.dot').classList.toggle('hidden', !$('#f_title_' + b.dataset.l).value.trim()));
 }
 const FIELDS = ['title','description','ingredients','steps','tips'];
 
@@ -258,8 +239,6 @@ function openEditor(r){
   LANGS.forEach(([l]) => FIELDS.forEach(f => $(`#f_${f}_${l}`).value = r?.[`${f}_${l}`] ?? ''));
   setImage(r?.image_url || null);
   $('#f_image').value = ''; $('#imgStatus').textContent = 'אפשר לצלם ישר מהטלפון. התמונה תוקטן אוטומטית.';
-  document.querySelector('.ltab[data-l="he"]').click();
-  updateDots();
   $('#recipesView').classList.add('hidden'); $('#editView').classList.remove('hidden');
   window.scrollTo(0, 0);
 }
@@ -312,7 +291,7 @@ $('#save').onclick = async () => {
     sort_order: editing?.sort_order ?? 0
   };
   LANGS.forEach(([l]) => FIELDS.forEach(f => p[`${f}_${l}`] = $(`#f_${f}_${l}`).value.trim()));
-  if (!p.title_he && !p.title_en && !p.title_es) { toast('צריך לכתוב שם למתכון לפחות בשפה אחת', true); return; }
+  if (!p.title_he) { toast('צריך לכתוב שם למתכון', true); return; }
   if (+p.servings < 1) p.servings = '1';
   const btn = $('#save'); btn.disabled = true; btn.textContent = '⏳ שומר...';
   try { await rpc('admin_save_recipe', { p }); toast('נשמר בהצלחה ✓'); closeEditor(); await loadAll(); }
@@ -328,8 +307,6 @@ function catCard(c){
     <div class="catgrid" style="${c ? '' : 'margin-top:8px'}">
       <input type="text" class="e" value="${esc(c?.emoji ?? '🍽️')}" placeholder="🍽️" style="text-align:center">
       <input type="text" class="n" data-f="name_he" value="${esc(c?.name_he ?? '')}" placeholder="שם בעברית" dir="rtl">
-      <input type="text" class="n" data-f="name_en" value="${esc(c?.name_en ?? '')}" placeholder="English name" dir="ltr">
-      <input type="text" class="n" data-f="name_es" value="${esc(c?.name_es ?? '')}" placeholder="Nombre en español" dir="ltr">
       <input type="number" class="o" value="${c?.sort_order ?? (cats.length + 1)}" title="סדר">
     </div>
     <div class="row">
@@ -352,7 +329,7 @@ async function catAction(a, card, btn){
     if (a === 'save') {
       const p = { id, emoji: card.querySelector('.e').value.trim(), sort_order: card.querySelector('.o').value };
       card.querySelectorAll('[data-f]').forEach(i => p[i.dataset.f] = i.value.trim());
-      if (!p.name_he && !p.name_en && !p.name_es) { toast('צריך שם לפחות בשפה אחת', true); btn.disabled = false; return; }
+      if (!p.name_he) { toast('צריך לכתוב שם לקטגוריה', true); btn.disabled = false; return; }
       await rpc('admin_save_category', { p }); toast(id ? 'הקטגוריה עודכנה ✓' : 'הקטגוריה נוספה ✓');
     }
     if (a === 'del') {
