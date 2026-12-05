@@ -60,6 +60,12 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .savebar{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px}
 .savebar .btn{flex:1;padding:13px}
 
+/* AI */
+.aibox{background:linear-gradient(135deg,#fff3e6,#fdeaf3);border:2px solid #f3c9a8;border-radius:16px;padding:14px;margin-top:14px}
+.aibox b{font-size:18px}
+.aibox .btn{margin-top:10px;display:inline-block;background:#7b4bb7;border-color:#7b4bb7;color:#fff}
+.aibox .note{margin-top:8px;font-weight:700}
+
 /* categories */
 .catcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .catgrid{display:grid;grid-template-columns:70px 1fr 80px;gap:8px}
@@ -103,6 +109,13 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
     <section id="editView" class="hidden">
       <div class="panel">
         <div class="row"><h2 id="editTitle" class="grow">מתכון חדש</h2><button class="btn small" id="cancel1">✕ סגירה</button></div>
+
+        <div class="aibox">
+          <b>✨ מילוי אוטומטי בעזרת AI</b>
+          <div class="hint">צלמי דף מתכון (גם בכתב יד, גם כמה דפים) או תמונה של מנה מוכנה – וכל השדות יתמלאו לבד. אחר כך רק לעבור, לתקן אם צריך וללחוץ שמירה.</div>
+          <label class="btn" id="aiBtn">📸 צילום / בחירת תמונה<input type="file" id="aiFile" accept="image/*" multiple hidden></label>
+          <div class="hint note" id="aiStatus"></div>
+        </div>
 
         <div class="grid2">
           <div><label>קטגוריה</label><select id="f_category"></select></div>
@@ -238,7 +251,7 @@ function openEditor(r){
   $('#f_visible').checked = r ? r.is_visible : true;
   LANGS.forEach(([l]) => FIELDS.forEach(f => $(`#f_${f}_${l}`).value = r?.[`${f}_${l}`] ?? ''));
   setImage(r?.image_url || null);
-  $('#f_image').value = ''; $('#imgStatus').textContent = 'אפשר לצלם ישר מהטלפון. התמונה תוקטן אוטומטית.';
+  $('#aiStatus').textContent = ''; $('#f_image').value = ''; $('#imgStatus').textContent = 'אפשר לצלם ישר מהטלפון. התמונה תוקטן אוטומטית.';
   $('#recipesView').classList.add('hidden'); $('#editView').classList.remove('hidden');
   window.scrollTo(0, 0);
 }
@@ -264,20 +277,57 @@ async function compress(file){
     return await new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', 0.85));
   } catch (e) { return file; }
 }
+async function uploadBlob(blob){
+  const type = blob.type || 'image/jpeg';
+  const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `recipes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: '31536000', upsert: false });
+  if (error) throw error;
+  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
 $('#f_image').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   const st = $('#imgStatus'); st.textContent = '⏳ מעלה תמונה...'; $('#save').disabled = true;
   try {
-    const blob = await compress(file);
-    const type = blob.type || 'image/jpeg';
-    const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `recipes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: '31536000', upsert: false });
-    if (error) throw error;
-    setImage(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+    setImage(await uploadBlob(await compress(file)));
     st.textContent = '✅ התמונה הועלתה (לא לשכוח ללחוץ שמירה)';
   } catch (err) { st.textContent = '❌ ההעלאה נכשלה'; fail(err); }
   finally { $('#save').disabled = false; }
+};
+
+/* ---------- AI: קריאת מתכון מתמונה ---------- */
+const toBase64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+$('#aiFile').onchange = async e => {
+  const files = [...e.target.files].slice(0, 4); e.target.value = '';
+  if (!files.length) return;
+  if ($('#f_title_he').value.trim() && !confirm('השדות שכבר מולאו יוחלפו במה שה-AI יקרא. להמשיך?')) return;
+  const st = $('#aiStatus'), btn = $('#aiBtn');
+  st.textContent = '⏳ קוראת את המתכון... (זה לוקח בערך חצי דקה)'; btn.style.pointerEvents = 'none'; btn.style.opacity = .6; $('#save').disabled = true;
+  try {
+    const blobs = await Promise.all(files.map(compress));
+    const images = await Promise.all(blobs.map(async b => ({ type: b.type || 'image/jpeg', data: await toBase64(b) })));
+    const { data, error } = await sb.functions.invoke('read-recipe', { body: { key: KEY, images, categories: cats.map(c => c.name_he) } });
+    if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
+    if (!data?.recipe) throw new Error(data?.error || 'לא התקבל מתכון');
+    const r = data.recipe;
+    $('#f_title_he').value = r.title || '';
+    $('#f_description_he').value = r.description || '';
+    $('#f_ingredients_he').value = (r.ingredients || []).join('\n');
+    $('#f_steps_he').value = (r.steps || []).join('\n');
+    $('#f_tips_he').value = r.tips || '';
+    if (r.servings > 0) $('#f_servings').value = r.servings;
+    if (r.prep_minutes > 0) $('#f_prep').value = r.prep_minutes;
+    const c = cats.find(x => x.name_he === r.category) || cats.find(x => r.category && (x.name_he.includes(r.category) || r.category.includes(x.name_he)));
+    if (c) $('#f_category').value = c.id;
+    if (r.source === 'photo' && !imageUrl) {
+      try { setImage(await uploadBlob(blobs[0])); $('#imgStatus').textContent = '✅ התמונה נוספה כתמונת המנה'; } catch (_) {}
+    }
+    st.textContent = r.source === 'photo'
+      ? '✅ זיהיתי את המנה וכתבתי מתכון משוער – כדאי לעבור ולהתאים למתכון שלך, ואז שמירה.'
+      : '✅ המתכון נקרא! עברי על השדות, תקני אם צריך, ולחצי שמירה.';
+    toast('המתכון מולא ✨');
+  } catch (err) { st.textContent = '❌ ' + (err.message || 'משהו השתבש'); console.error(err); }
+  finally { btn.style.pointerEvents = ''; btn.style.opacity = ''; $('#save').disabled = false; }
 };
 
 $('#save').onclick = async () => {
