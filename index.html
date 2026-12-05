@@ -32,9 +32,6 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .brand .logo{font-size:34px}
 .brand h1{font-size:26px;color:var(--accent)}
 .brand small{display:block;color:var(--soft);font-size:14px}
-.langs{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:30px;padding:3px}
-.langs button{border:0;background:none;padding:5px 12px;border-radius:30px;color:var(--soft);font-weight:600;font-size:14px}
-.langs button.on{background:var(--accent);color:#fff}
 
 /* hero/search */
 .hero{text-align:center;padding:34px 0 10px}
@@ -95,17 +92,9 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .tips h3{font-size:22px;margin-bottom:6px}
 .tips p{margin:0;white-space:pre-line}
 
-/* language gate */
-#gate{position:fixed;inset:0;background:rgba(59,42,32,.55);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-#gate .box{background:var(--card);border-radius:24px;padding:34px 28px;text-align:center;max-width:380px;width:100%;box-shadow:var(--shadow)}
-#gate .box .logo{font-size:58px}
-#gate h2{font-size:30px;color:var(--accent);margin:6px 0 4px}
-#gate p{color:var(--soft);margin:0 0 20px}
-#gate button{display:block;width:100%;margin:10px 0;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-size:19px;font-weight:700;color:var(--ink)}
-#gate button:hover{border-color:var(--accent);background:#fff}
-
 .loading{text-align:center;padding:60px;color:var(--soft)}
 footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
+footer .owner{font-size:12px;opacity:.8}
 .hidden{display:none!important}
 
 /* PDF / print */
@@ -115,7 +104,7 @@ footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
 .pdf-mode .ing li{break-inside:avoid}
 .pdf-mode .steps li{break-inside:avoid}
 @media print{
-  header,footer,.toolbar,.no-pdf,#gate{display:none!important}
+  header,footer,.toolbar,.no-pdf{display:none!important}
   body{background:#fff}
   .sheet{box-shadow:none;border:0}
 }
@@ -123,27 +112,11 @@ footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
 </head>
 <body>
 
-<div id="gate">
-  <div class="box">
-    <div class="logo">👩‍🍳</div>
-    <h2>המטבח של אמא</h2>
-    <p>Mom's Kitchen · La cocina de mamá</p>
-    <button data-lang="he">עברית</button>
-    <button data-lang="en">English</button>
-    <button data-lang="es">Español</button>
-  </div>
-</div>
-
 <header>
   <div class="wrap hbar">
     <div class="brand" id="home">
       <span class="logo">👩‍🍳</span>
       <div><h1 data-t="title"></h1><small data-t="subtitle"></small></div>
-    </div>
-    <div class="langs" id="langs">
-      <button data-lang="he">עב</button>
-      <button data-lang="en">EN</button>
-      <button data-lang="es">ES</button>
     </div>
   </div>
 </header>
@@ -161,7 +134,7 @@ footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
   <section id="detail" class="hidden"></section>
 </main>
 
-<footer data-t="footer"></footer>
+<footer><span data-t="footer"></span><br><small class="owner">© בעלת האתר: חני מיכאלי</small></footer>
 
 <script>
 const SUPABASE_URL = 'https://fzeapxqomuxdzzwmbtrr.supabase.co';
@@ -172,30 +145,21 @@ const T = {
   he:{title:'המטבח של אמא',subtitle:'מתכונים באהבה',heroTitle:'מה מבשלים היום?',heroSub:'כל המתכונים של אמא במקום אחד',
       search:'חיפוש מתכון או מצרך...',all:'הכל',servings:'מנות',minutes:'דק׳',ingredients:'מצרכים',steps:'אופן ההכנה',
       tips:'💡 הטיפים של אמא',pdf:'⬇ הורדת PDF',back:'→ לכל המתכונים',empty:'לא נמצאו מתכונים',loading:'טוען מתכונים...',
-      clear:'ניקוי סימונים',error:'לא הצלחנו לטעון את המתכונים. נסו לרענן.',footer:'נעשה באהבה ❤ במטבח של אמא',notFound:'המתכון לא נמצא',prep:'⏱'},
-  en:{title:"Mom's Kitchen",subtitle:'Recipes made with love',heroTitle:"What's cooking today?",heroSub:"All of Mom's recipes in one place",
-      search:'Search a recipe or ingredient...',all:'All',servings:'servings',minutes:'min',ingredients:'Ingredients',steps:'Directions',
-      tips:"💡 Mom's Tips",pdf:'⬇ Download PDF',back:'← All recipes',empty:'No recipes found',loading:'Loading recipes...',
-      clear:'Clear checks',error:"Couldn't load recipes. Please refresh.",footer:"Made with love ❤ in Mom's kitchen",notFound:'Recipe not found',prep:'⏱'},
-  es:{title:'La cocina de mamá',subtitle:'Recetas hechas con amor',heroTitle:'¿Qué cocinamos hoy?',heroSub:'Todas las recetas de mamá en un solo lugar',
-      search:'Buscar receta o ingrediente...',all:'Todas',servings:'porciones',minutes:'min',ingredients:'Ingredientes',steps:'Preparación',
-      tips:'💡 Consejos de mamá',pdf:'⬇ Descargar PDF',back:'← Todas las recetas',empty:'No se encontraron recetas',loading:'Cargando recetas...',
-      clear:'Borrar marcas',error:'No se pudieron cargar las recetas. Actualiza la página.',footer:'Hecho con amor ❤ en la cocina de mamá',notFound:'Receta no encontrada',prep:'⏱'}
+      clear:'ניקוי סימונים',error:'לא הצלחנו לטעון את המתכונים. נסו לרענן.',footer:'נעשה באהבה ❤ במטבח של אמא',notFound:'המתכון לא נמצא',prep:'⏱'}
 };
-const ORDER = {he:['he','en','es'],en:['en','he','es'],es:['es','en','he']};
 
 const store = {
   get(k){try{return localStorage.getItem(k)}catch(e){return null}},
   set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 };
 
-let lang = store.get('momfood_lang');
+const lang = 'he';
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const t = k => T[lang||'he'][k];
-const pick = (obj, field) => { for (const l of ORDER[lang||'he']) { const v = obj[field+'_'+l]; if (v && v.trim()) return v; } return ''; };
+const t = k => T.he[k];
+const pick = (obj, field) => obj[field+'_he'] || '';
 const lines = s => (s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 
 /* ---------- quantity scaling ---------- */
@@ -227,19 +191,11 @@ function scaleLine(line, f){
   return '<b class="qty">' + a + b + '</b>' + esc(line.slice(m[0].length));
 }
 
-/* ---------- language ---------- */
-function setLang(l){
-  lang = l; store.set('momfood_lang', l);
-  document.documentElement.lang = l;
-  document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
-  document.title = t('title');
+/* ---------- init texts ---------- */
+function initTexts(){
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   $('#q').placeholder = t('search');
-  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
-  $('#gate').style.display = 'none';
-  renderChips(); renderGrid(); route();
 }
-document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
 /* ---------- list ---------- */
 function catName(c){ return c ? (pick(c,'name') || '') : ''; }
@@ -254,11 +210,10 @@ function renderChips(){
 function matches(r){
   if (activeCat !== 'all' && r.category_id !== activeCat) return false;
   if (!query) return true;
-  const hay = ['title','description','ingredients','tips'].flatMap(f => ['he','en','es'].map(l => r[f+'_'+l]||'')).join(' ').toLowerCase();
+  const hay = ['title','description','ingredients','tips'].map(f => r[f+'_he']||'').join(' ').toLowerCase();
   return hay.includes(query);
 }
 function renderGrid(){
-  if (!lang) return;
   const el = $('#grid');
   const list = recipes.filter(matches);
   if (!list.length) { el.innerHTML = `<div class="empty">🍳<br>${esc(t('empty'))}</div>`; return; }
@@ -282,7 +237,7 @@ $('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCa
 $('#home').onclick = () => { location.hash = ''; };
 
 /* ---------- recipe page ---------- */
-function checksKey(){ return 'momfood_checks_' + current.id + '_' + lang; }
+function checksKey(){ return 'momfood_checks_' + current.id; }
 function getChecks(){ try { return JSON.parse(store.get(checksKey()) || '[]'); } catch(e){ return []; } }
 
 function renderDetail(){
@@ -351,7 +306,7 @@ async function downloadPdf(){
   const clone = sheet.cloneNode(true);
   clone.classList.add('pdf-mode');
   clone.style.width = '800px';
-  clone.setAttribute('dir', document.documentElement.dir);
+  clone.setAttribute('dir', 'rtl');
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
   holder.appendChild(clone); document.body.appendChild(holder);
@@ -369,7 +324,6 @@ async function downloadPdf(){
 
 /* ---------- routing ---------- */
 function route(){
-  if (!lang) return;
   const m = location.hash.match(/^#\/r\/(\d+)/);
   if (m) {
     const r = recipes.find(x => x.id === +m[1]) || null;
@@ -399,7 +353,7 @@ async function load(){
   renderChips(); renderGrid(); route();
 }
 
-if (lang && T[lang]) setLang(lang); else { lang = null; $('#gate').style.display = 'flex'; }
+initTexts();
 load();
 </script>
 </body>
