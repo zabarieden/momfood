@@ -72,6 +72,30 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .catgrid input{padding:9px}
 .catcard .row{margin-top:8px;justify-content:flex-end}
 
+/* reviews admin */
+.rv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.rv.off{opacity:.55}
+.rv .meta{color:var(--soft);font-size:13px}
+.rv .who{font-weight:700}
+.rv .body{margin:6px 0;white-space:pre-line;word-break:break-word}
+.rv .stars{color:#e8a33d}
+.rv .reps{margin-top:8px;margin-inline-start:16px;border-inline-start:3px solid var(--line);padding-inline-start:10px;display:flex;flex-direction:column;gap:6px}
+.rv .reps .rv{border:0;padding:4px 0;background:none;border-radius:0}
+.rf{margin-top:8px;display:grid;gap:8px}
+.mom-badge{background:var(--accent);color:#fff;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
+
+/* emoji picker */
+.emo-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 8px;margin-inline-start:6px;font-size:16px;cursor:pointer;vertical-align:middle}
+#emojiPop{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(460px,96vw);max-height:55vh;background:#fff;border:2px solid var(--line);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.2);z-index:90;display:flex;flex-direction:column;overflow:hidden}
+.emo-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px}
+.emo-tabs{display:flex;gap:4px;overflow-x:auto;flex:1}
+.emo-tabs button{border:0;background:var(--paper);border-radius:10px;padding:5px 9px;white-space:nowrap;font-size:14px;font-weight:700;cursor:pointer}
+.emo-tabs button.on{background:var(--ink);color:#fff}
+.emo-x{border:0;background:none;font-size:18px;cursor:pointer;padding:4px 8px}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));overflow-y:auto;padding:6px}
+.emo-grid button{border:0;background:none;font-size:26px;padding:4px;cursor:pointer;border-radius:8px}
+.emo-grid button:hover{background:var(--paper)}
+
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 #toast.err{background:var(--red)}
@@ -94,6 +118,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
     <div class="tabs">
       <button class="tab on" data-tab="recipes">📖 מתכונים</button>
       <button class="tab" data-tab="cats">🏷️ קטגוריות</button>
+      <button class="tab" data-tab="reviews">💬 ביקורות</button>
     </div>
 
     <!-- recipes list -->
@@ -143,6 +168,12 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
       </div>
     </section>
 
+    <!-- reviews -->
+    <section id="reviewsView" class="hidden">
+      <p class="hint" style="margin-top:0">כל הביקורות והתגובות מהאתר, החדשות למעלה. אפשר לענות, להסתיר או למחוק.</p>
+      <div class="list" id="revlist"><div class="center">טוען...</div></div>
+    </section>
+
     <!-- categories -->
     <section id="catsView" class="hidden">
       <p class="hint" style="margin-top:0">אימוג׳י, שם הקטגוריה וסדר תצוגה (מספר קטן = מוצג קודם).</p>
@@ -151,6 +182,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
   </div>
 </main>
 <div id="toast"></div>
+<div id="emojiPop" class="hidden"></div>
 
 <script>
 const SUPABASE_URL = 'https://fzeapxqomuxdzzwmbtrr.supabase.co';
@@ -177,7 +209,9 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
   $('#recipesView').classList.toggle('hidden', b.dataset.tab !== 'recipes');
   $('#catsView').classList.toggle('hidden', b.dataset.tab !== 'cats');
+  $('#reviewsView').classList.toggle('hidden', b.dataset.tab !== 'reviews');
   $('#editView').classList.add('hidden');
+  if (b.dataset.tab === 'reviews') loadReviewsAdmin();
 });
 
 /* ---------- data ---------- */
@@ -229,13 +263,13 @@ async function recipeAction(a, id, btn){
 function buildPanes(){
   $('#lpanes').innerHTML = LANGS.map(([l, name, dir]) => `
     <div class="lpane ${l==='he'?'on':''}" data-l="${l}" dir="${dir}">
-      <label>שם המתכון</label><input type="text" id="f_title_${l}">
-      <label>תיאור קצר</label><input type="text" id="f_description_${l}">
-      <label>מצרכים <span class="hint">– מצרך בכל שורה, כמות בהתחלה (למשל: 2 כוסות קמח). כותרת ביניים: התחילי ב-#</span></label>
+      <label>שם המתכון <button type="button" class="emo-btn" data-emo="f_title_${l}">😊</button></label><input type="text" id="f_title_${l}">
+      <label>תיאור קצר <button type="button" class="emo-btn" data-emo="f_description_${l}">😊</button></label><input type="text" id="f_description_${l}">
+      <label>מצרכים <span class="hint">– מצרך בכל שורה, כמות בהתחלה (למשל: 2 כוסות קמח). כותרת ביניים: התחילי ב-#</span> <button type="button" class="emo-btn" data-emo="f_ingredients_${l}">😊</button></label>
       <textarea id="f_ingredients_${l}" rows="7"></textarea>
-      <label>אופן ההכנה <span class="hint">– שלב בכל שורה</span></label>
+      <label>אופן ההכנה <span class="hint">– שלב בכל שורה</span> <button type="button" class="emo-btn" data-emo="f_steps_${l}">😊</button></label>
       <textarea id="f_steps_${l}" rows="7"></textarea>
-      <label>💡 הטיפ של אמא</label>
+      <label>💡 הטיפ של אמא <button type="button" class="emo-btn" data-emo="f_tips_${l}">😊 אימוג׳י</button></label>
       <textarea id="f_tips_${l}" rows="3" style="min-height:70px"></textarea>
     </div>`).join('');
 }
@@ -390,6 +424,98 @@ async function catAction(a, card, btn){
     await loadAll();
   } catch (e) { fail(e); btn.disabled = false; }
 }
+
+/* ---------- reviews (admin) ---------- */
+let revs = [], replyOpen = null;
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const fmtDate = s => new Date(s).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function loadReviewsAdmin(){
+  try { revs = await rpc('admin_list_reviews', {}) || []; renderReviewsAdmin(); }
+  catch (e) { $('#revlist').innerHTML = '<div class="center">לא הצלחנו לטעון ביקורות</div>'; fail(e); }
+}
+function revItem(r){
+  return `<div class="rv ${r.is_hidden ? 'off' : ''}">
+    <div class="meta"><span class="who">${esc(r.author_name)}</span> ${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''} ${r.rating ? `<span class="stars">${starsTxt(r.rating)}</span>` : ''} · ${fmtDate(r.created_at)}${r.likes ? ` · ${r.likes} תגובות אימוג׳י` : ''}${r.is_hidden ? ' · <span class="badge">מוסתר</span>' : ''}</div>
+    <div class="body">${esc(r.body)}</div>
+    <div class="row" style="justify-content:flex-end">
+      ${r.parent_id ? '' : `<button class="btn small" data-ra="reply" data-id="${r.id}">↩ תשובה</button>`}
+      <button class="btn small" data-ra="hide" data-id="${r.id}">${r.is_hidden ? '👁 הצגה' : '🙈 הסתרה'}</button>
+      <button class="btn small danger" data-ra="del" data-id="${r.id}">🗑</button>
+    </div>
+  </div>`;
+}
+function renderReviewsAdmin(){
+  const el = $('#revlist');
+  const tops = revs.filter(r => !r.parent_id);
+  if (!tops.length) { el.innerHTML = '<div class="center">עוד אין ביקורות באתר 🙂</div>'; return; }
+  el.innerHTML = tops.map(r => `<div class="rv ${r.is_hidden ? 'off' : ''}">
+      <div class="meta">📖 <b>${esc(r.recipe_title || '')}</b></div>
+      ${revItem(r).replace(/^<div class="rv[^"]*">/, '<div>')}
+      <div class="reps">
+        ${revs.filter(x => x.parent_id === r.id).reverse().map(revItem).join('')}
+        ${replyOpen === r.id ? `<div class="rf">
+          <label style="margin:0">התשובה שלך <button type="button" class="emo-btn" data-emo="reply_${r.id}">😊 אימוג׳י</button></label>
+          <textarea id="reply_${r.id}" rows="3" style="min-height:70px" maxlength="1000"></textarea>
+          <div class="row"><button class="btn primary small" data-ra="send" data-id="${r.id}">שליחת תשובה</button><button class="btn small" data-ra="cancel">ביטול</button></div>
+        </div>` : ''}
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => reviewAction(b.dataset.ra, +b.dataset.id, b));
+}
+async function reviewAction(a, id, btn){
+  const r = revs.find(x => x.id === id);
+  if (a === 'reply') { replyOpen = replyOpen === id ? null : id; renderReviewsAdmin(); const t = $('#reply_' + id); if (t) t.focus(); return; }
+  if (a === 'cancel') { replyOpen = null; renderReviewsAdmin(); return; }
+  btn.disabled = true;
+  try {
+    if (a === 'send') {
+      const body = $('#reply_' + id).value.trim();
+      if (!body) { toast('התשובה ריקה', true); btn.disabled = false; return; }
+      await rpc('admin_reply', { p_parent_id: id, p_body: body }); replyOpen = null; toast('התשובה פורסמה ✓');
+    }
+    if (a === 'hide') { await rpc('admin_set_review_hidden', { p_id: id, p_hidden: !r.is_hidden }); toast(r.is_hidden ? 'מוצג שוב באתר' : 'הוסתר מהאתר'); }
+    if (a === 'del') {
+      if (!confirm(r.parent_id ? 'למחוק את התגובה?' : 'למחוק את הביקורת וכל התגובות שלה?')) { btn.disabled = false; return; }
+      await rpc('admin_delete_review', { p_id: id }); toast('נמחק');
+    }
+    await loadReviewsAdmin();
+  } catch (e) { fail(e); btn.disabled = false; }
+}
+
+/* ---------- emoji picker ---------- */
+const EMOJI = {
+  'אוכל': '🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🥗🥘🫕🍝🍜🍲🍛🍣🍱🥟🍤🍙🍚🍘🍥🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛☕🍵🧃🥤🧋🍷🥂🍾🧂🥄🍴🍽️🔪🫙🧊',
+  'פרצופים': '😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤢🤮🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠',
+  'לבבות': '❤️🧡💛💚💙💜🤎🖤🤍💔❣️💕💞💓💗💖💘💝💟❤️‍🔥❤️‍🩹💌💋😻🫶🥰😍😘',
+  'ידיים וגוף': '👍👎👌🤌🤏✌️🤞🤟🤘🤙👈👉👆👇☝️✋🤚🖐️👋🤝🙏👏🙌👐🤲✍️💪👂👃👀👅👄🧠👶👧🧒👦👩🧑👨👵🧓👴👩‍🍳👨‍🍳🧑‍🍳🤰🤱👪',
+  'טבע וחיות': '🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐤🦆🐝🦋🐞🐢🐟🐠🦐🦑🐙🦀🌸🌺🌻🌹🌷🌼🌱🌿☘️🍀🍃🍂🍁🌵🌴🌳🍄🌾💐🌞🌙⭐🌟✨⚡🔥🌈☀️⛅☁️🌧️❄️☃️💧🌊',
+  'חגים ומסיבות': '🎉🎊🎈🎁🎂🕯️🍾🥂✡️🕎🍷🍯🍎🎀🎆🎇🏆🥇🎵🎶📸💐🌙⭐',
+  'סמלים': '✅✔️❌⚠️❗❓💡⏰⏱️⌛🔥💯🆕⭐🌟✨💫➡️⬅️⬆️⬇️↩️🔄➕➖✖️🟢🟡🔴🟠🔵🟣📌📍📝📖🛒🏠🌡️🍽️'
+};
+const seg = str => (typeof Intl !== 'undefined' && Intl.Segmenter)
+  ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(str)].map(x => x.segment).filter(x => x.trim())
+  : Array.from(str).filter(x => x.trim() && !/[\u200d\ufe0f]/.test(x));
+let emoTarget = null, emoCat = 'אוכל';
+function renderEmoji(){
+  const p = $('#emojiPop');
+  p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${Object.keys(EMOJI).map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${seg(EMOJI[k])[0]} ${k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
+    <div class="emo-grid">${seg(EMOJI[emoCat]).map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
+  p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { emoCat = b.dataset.cat; renderEmoji(); });
+  p.querySelector('.emo-x').onclick = () => p.classList.add('hidden');
+  p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => insertEmoji(b.dataset.e));
+}
+function insertEmoji(e){
+  const t = emoTarget; if (!t) return;
+  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? t.value.length;
+  t.setRangeText(e, a, b, 'end');
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('.emo-btn');
+  const pop = $('#emojiPop');
+  if (btn) { ev.preventDefault(); emoTarget = document.getElementById(btn.dataset.emo); renderEmoji(); pop.classList.remove('hidden'); return; }
+  if (!pop.classList.contains('hidden') && !ev.composedPath().includes(pop)) pop.classList.add('hidden');
+});
 
 /* ---------- start ---------- */
 (async () => {
