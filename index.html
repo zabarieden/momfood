@@ -58,7 +58,8 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .empty{text-align:center;color:var(--soft);padding:60px 0;grid-column:1/-1}
 
 /* recipe page */
-#detail{padding:22px 0 60px}
+#detail{padding:22px 0 0}
+#reviewsSec{padding-bottom:60px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .btn{border:1.5px solid var(--line);background:var(--card);padding:9px 18px;border-radius:30px;font-weight:700;color:var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -91,6 +92,34 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .tips{margin-top:30px;background:#fff6dc;border:2px dashed var(--accent2);border-radius:18px;padding:18px 22px;position:relative}
 .tips h3{font-size:22px;margin-bottom:6px}
 .tips p{margin:0;white-space:pre-line}
+
+/* reviews */
+.hint{color:var(--soft);font-size:13px}
+.reviews{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px clamp(16px,4vw,36px);box-shadow:var(--shadow)}
+.reviews h3.rt{font-size:26px;margin-bottom:4px}
+.avg{color:var(--soft);font-weight:600}
+.stars{color:#e8a33d;letter-spacing:1px}
+.rform{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0 18px;display:grid;gap:10px}
+.rform input,.rform textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;outline:none}
+.rform textarea{min-height:80px;resize:vertical}
+.rform input:focus,.rform textarea:focus{border-color:var(--accent2)}
+.starpick button{border:0;background:none;font-size:28px;color:#d9c9b5;padding:0 2px;line-height:1}
+.starpick button.on{color:#e8a33d}
+.rev{border-top:1px solid #f2e7d8;padding:14px 0 6px}
+.rev .head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rev .who{font-weight:700}
+.rev .when{color:var(--soft);font-size:13px}
+.rev .txt{margin:4px 0 8px;white-space:pre-line;word-break:break-word}
+.mom-badge{background:var(--accent);color:#fff;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
+.reacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.react{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:2px 9px;font-size:15px}
+.react.on{background:#fff1e0;border-color:var(--accent2)}
+.react b{font-size:13px;margin-inline-start:3px;color:var(--soft)}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:2px 6px}
+.replies{margin-inline-start:22px;border-inline-start:3px solid #f2e7d8;padding-inline-start:14px}
+.replies .rev{border-top:0;padding:10px 0 4px}
+.replies .rform{margin:8px 0}
+.rmsg{font-size:14px;font-weight:600}
 
 .loading{text-align:center;padding:60px;color:var(--soft)}
 footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
@@ -132,6 +161,7 @@ footer .owner{font-size:12px;opacity:.8}
     <div class="grid" id="grid"><div class="loading" data-t="loading"></div></div>
   </section>
   <section id="detail" class="hidden"></section>
+  <section id="reviewsSec" class="hidden"></section>
 </main>
 
 <footer><span data-t="footer"></span><br><small class="owner">© בעלת האתר: חני מיכאלי</small></footer>
@@ -155,6 +185,13 @@ const store = {
 
 const lang = 'he';
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
+let ratings = {}, reviews = [], revRecipe = null, openReply = null, newRating = 0;
+const REACTS = ['👍','❤️','😋','😂','😮','👏'];
+const DEVICE = (() => {
+  let d = store.get('momfood_device');
+  if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('momfood_device', d); }
+  return d;
+})();
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -228,6 +265,7 @@ function renderGrid(){
           ${c ? `<span>${esc(c.emoji||'')} ${esc(catName(c))}</span>` : ''}
           ${r.prep_minutes ? `<span>⏱ ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
           <span>🍽 ${r.servings} ${esc(t('servings'))}</span>
+          ${ratings[r.id] ? `<span>⭐ ${ratings[r.id].avg_rating} (${ratings[r.id].cnt})</span>` : ''}
         </div>
       </div></article>`;
   }).join('');
@@ -322,18 +360,127 @@ async function downloadPdf(){
   finally { holder.remove(); btn.disabled = false; btn.textContent = old; }
 }
 
+
+/* ---------- reviews ---------- */
+const starsTxt = n => { const k = Math.round(n); return '★'.repeat(k) + '☆'.repeat(5 - k); };
+const fmtDate = s => new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+
+async function loadRatings(){
+  const { data, error } = await sb.rpc('get_ratings');
+  if (error) { console.error(error); return; }
+  ratings = {}; (data || []).forEach(x => ratings[x.recipe_id] = x);
+  renderGrid();
+}
+async function loadReviews(id){
+  revRecipe = id;
+  const { data, error } = await sb.rpc('get_reviews', { p_recipe_id: id, p_device: DEVICE });
+  if (revRecipe !== id) return;
+  if (error) console.error(error);
+  reviews = error ? [] : (data || []);
+  renderReviews();
+}
+function reviewHTML(r, isReply){
+  const rs = REACTS.map(e => {
+    const n = (r.reactions || {})[e] || 0, on = (r.mine || []).includes(e);
+    return `<button class="react ${on ? 'on' : ''}" data-react="${e}" data-id="${r.id}">${e}${n ? `<b>${n}</b>` : ''}</button>`;
+  }).join('');
+  return `<div class="rev">
+    <div class="head"><span class="who">${esc(r.author_name)}</span>${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''}${r.rating ? `<span class="stars">${starsTxt(r.rating)}</span>` : ''}<span class="when">${fmtDate(r.created_at)}</span></div>
+    <div class="txt">${esc(r.body)}</div>
+    <div class="reacts">${rs}${isReply ? '' : `<button class="linkbtn" data-reply="${r.id}">↩ הגבה</button>`}</div>
+  </div>`;
+}
+function renderReviews(){
+  const el = $('#reviewsSec');
+  if (!current) { el.innerHTML = ''; return; }
+  const myName = esc(store.get('momfood_name') || '');
+  const tops = reviews.filter(r => !r.parent_id).reverse();
+  const rated = tops.filter(r => r.rating);
+  const avg = rated.length ? rated.reduce((a, r) => a + r.rating, 0) / rated.length : 0;
+  el.innerHTML = `<div class="reviews">
+    <h3 class="rt">💬 ביקורות ותגובות</h3>
+    <div class="avg">${rated.length ? `<span class="stars">${starsTxt(avg)}</span> ${avg.toFixed(1)} · ${rated.length} דירוגים` : 'עוד אין ביקורות – תהיו הראשונים! 🙂'}</div>
+    <form class="rform" id="revForm">
+      <div class="starpick" id="starPick">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= newRating ? 'on' : ''}">★</button>`).join('')} <span class="hint">דירוג (לא חובה)</span></div>
+      <input class="rn" maxlength="40" placeholder="השם שלך" value="${myName}">
+      <textarea class="rb" maxlength="1000" placeholder="איך יצא לכם? מה שיניתם? 😊"></textarea>
+      <div><button class="btn primary" type="submit">שליחת ביקורת</button> <span class="rmsg"></span></div>
+    </form>
+    ${tops.map(r => `${reviewHTML(r, false)}
+      <div class="replies">
+        ${reviews.filter(x => x.parent_id === r.id).map(x => reviewHTML(x, true)).join('')}
+        ${openReply === r.id ? `<form class="rform" data-parent="${r.id}">
+          <input class="rn" maxlength="40" placeholder="השם שלך" value="${myName}">
+          <textarea class="rb" maxlength="1000" placeholder="התגובה שלך..."></textarea>
+          <div><button class="btn primary" type="submit">שליחת תגובה</button> <span class="rmsg"></span></div>
+        </form>` : ''}
+      </div>`).join('')}
+  </div>`;
+
+  el.querySelectorAll('#starPick button').forEach(b => b.onclick = () => {
+    const n = +b.dataset.star; newRating = newRating === n ? 0 : n;
+    el.querySelectorAll('#starPick button').forEach(x => x.classList.toggle('on', +x.dataset.star <= newRating));
+  });
+  el.querySelectorAll('form.rform').forEach(f => f.onsubmit = ev => {
+    ev.preventDefault();
+    const parent = f.dataset.parent ? +f.dataset.parent : null;
+    sendReview(parent, f.querySelector('.rn').value, f.querySelector('.rb').value, parent ? 0 : newRating, f.querySelector('.rmsg'), f.querySelector('button[type=submit]'));
+  });
+  el.querySelectorAll('[data-reply]').forEach(b => b.onclick = () => {
+    const id = +b.dataset.reply; openReply = openReply === id ? null : id; renderReviews();
+    const ta = el.querySelector(`form[data-parent="${id}"] .rb`); if (ta) ta.focus();
+  });
+  el.querySelectorAll('[data-react]').forEach(b => b.onclick = () => toggleReact(+b.dataset.id, b.dataset.react, b));
+}
+async function sendReview(parentId, name, body, rating, msg, btn){
+  name = name.trim(); body = body.trim();
+  if (!name) { msg.textContent = 'נא לכתוב שם'; return; }
+  if (body.length < 2) { msg.textContent = 'נא לכתוב כמה מילים'; return; }
+  btn.disabled = true; msg.textContent = '⏳ שולח...';
+  const { error } = await sb.rpc('add_review', { p_recipe_id: current.id, p_parent_id: parentId, p_name: name, p_body: body, p_rating: rating || null, p_device: DEVICE });
+  btn.disabled = false;
+  if (error) { msg.textContent = '❌ ' + error.message; return; }
+  store.set('momfood_name', name);
+  if (!parentId) newRating = 0;
+  openReply = null;
+  await loadReviews(current.id);
+  loadRatings();
+}
+async function toggleReact(id, emoji, btn){
+  const r = reviews.find(x => x.id === id); if (!r) return;
+  r.reactions = r.reactions || {}; r.mine = r.mine || [];
+  const on = r.mine.includes(emoji);
+  const paint = () => {
+    const n = r.reactions[emoji] || 0;
+    btn.classList.toggle('on', r.mine.includes(emoji));
+    btn.innerHTML = emoji + (n ? `<b>${n}</b>` : '');
+  };
+  r.mine = on ? r.mine.filter(x => x !== emoji) : [...r.mine, emoji];
+  r.reactions[emoji] = Math.max(0, (r.reactions[emoji] || 0) + (on ? -1 : 1));
+  paint();
+  const { error } = await sb.rpc('toggle_reaction', { p_review_id: id, p_emoji: emoji, p_device: DEVICE });
+  if (error) {
+    console.error(error);
+    r.mine = on ? [...r.mine, emoji] : r.mine.filter(x => x !== emoji);
+    r.reactions[emoji] = Math.max(0, (r.reactions[emoji] || 0) + (on ? 1 : -1));
+    paint();
+  }
+}
+
 /* ---------- routing ---------- */
 function route(){
   const m = location.hash.match(/^#\/r\/(\d+)/);
   if (m) {
     const r = recipes.find(x => x.id === +m[1]) || null;
-    if (!current || !r || current.id !== r.id) curServ = r ? r.servings : 4;
+    if (!current || !r || current.id !== r.id) { curServ = r ? r.servings : 4; openReply = null; newRating = 0; }
     current = r;
     $('#list').classList.add('hidden'); $('#detail').classList.remove('hidden');
     renderDetail(); window.scrollTo(0,0);
+    $('#reviewsSec').classList.toggle('hidden', !r);
+    if (r) { if (revRecipe !== r.id) { reviews = []; renderReviews(); loadReviews(r.id); } else renderReviews(); }
   } else {
     current = null;
-    $('#detail').classList.add('hidden'); $('#list').classList.remove('hidden');
+    $('#detail').classList.add('hidden'); $('#reviewsSec').classList.add('hidden'); $('#list').classList.remove('hidden');
   }
 }
 window.addEventListener('hashchange', route);
@@ -351,6 +498,7 @@ async function load(){
   }
   cats = c.data; recipes = r.data;
   renderChips(); renderGrid(); route();
+  loadRatings();
 }
 
 initTexts();
