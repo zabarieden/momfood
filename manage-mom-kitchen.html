@@ -20,7 +20,8 @@ header{background:var(--card);border-bottom:2px solid var(--line);position:stick
 .hbar{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
 .hbar h1{font-size:22px;color:var(--accent);flex:1}
 .hbar a{color:var(--soft);font-weight:600;font-size:15px}
-.tabs{display:flex;gap:6px;padding:12px 0}
+.tabs{display:flex;gap:6px;padding:12px 0;flex-wrap:wrap}
+.tabs .tab{min-width:120px}
 .tab{flex:1;border:2px solid var(--line);background:var(--card);padding:11px;border-radius:14px;font-weight:700;cursor:pointer}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn{border:2px solid var(--line);background:var(--card);padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -53,8 +54,13 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media(max-width:600px){.grid2{grid-template-columns:1fr 1fr}.grid2>:first-child{grid-column:1/-1}}
 .lpane{display:none}.lpane.on{display:block}
-.imgbox{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.imgbox img{width:120px;height:90px;object-fit:cover;border-radius:10px}
+.imgbox{border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.imgframe{width:180px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#f4e3cc;flex:0 0 auto}
+.imgframe img{width:100%;height:100%;object-fit:cover;display:block}
+.imgempty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;color:var(--soft);text-align:center;line-height:1.2}
+.imgempty span{font-size:13px;font-weight:600}
+.imgacts{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:180px}
+.imgacts .row{gap:8px}
 .switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700}
 .switch input{width:22px;height:22px}
 .savebar{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px}
@@ -83,6 +89,27 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .rv .reps .rv{border:0;padding:4px 0;background:none;border-radius:0}
 .rf{margin-top:8px;display:grid;gap:8px}
 .mom-badge{background:var(--accent);color:#fff;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
+
+/* design */
+.dsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.dsec h2{font-size:20px;margin-bottom:4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:#fff;cursor:pointer;text-align:start}
+.tcard .sw{height:54px;display:flex;align-items:flex-end;gap:5px;padding:8px}
+.tcard .sw i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tcard .nm{display:block;padding:7px 9px;font-weight:700;font-size:14px}
+.tcard[aria-pressed="true"],.dcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px #f3c9a8}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.dcard{border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 6px;cursor:pointer;font-weight:700;font-size:14px}
+.dcard span{display:block;font-size:26px;margin-bottom:2px}
+.pvbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.pvwrap{direction:ltr;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#eee;position:relative;margin:0 auto}
+.pvwrap iframe{border:0;transform-origin:0 0;display:block;background:#fff}
+.dsave{position:sticky;bottom:0;background:var(--paper);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dirty{color:var(--red);font-weight:700;font-size:14px}
 
 /* emoji picker */
 .emo-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 8px;margin-inline-start:6px;font-size:16px;cursor:pointer;vertical-align:middle}
@@ -119,6 +146,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
       <button class="tab on" data-tab="recipes">📖 מתכונים</button>
       <button class="tab" data-tab="cats">🏷️ קטגוריות</button>
       <button class="tab" data-tab="reviews">💬 ביקורות</button>
+      <button class="tab" data-tab="design">🎨 עיצוב</button>
     </div>
 
     <!-- recipes list -->
@@ -148,14 +176,16 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
           <div><label>זמן הכנה <span class="hint">(דקות)</span></label><input type="number" id="f_prep" min="0"></div>
         </div>
 
-        <label>תמונה</label>
+        <label>📷 תמונת המתכון</label>
         <div class="imgbox">
-          <img id="imgPreview" class="hidden" alt="">
-          <div class="grow">
-            <input type="file" id="f_image" accept="image/*">
-            <div class="hint" id="imgStatus">אפשר לצלם ישר מהטלפון. התמונה תוקטן אוטומטית.</div>
+          <div class="imgframe"><img id="imgPreview" class="hidden" alt="תמונת המתכון"><div id="imgEmpty" class="imgempty">🍽️<span>עדיין אין תמונה</span></div></div>
+          <div class="imgacts grow">
+            <div class="row">
+              <label class="btn primary small" id="imgPick" style="margin:0"><span id="imgPickTxt">📷 העלאת תמונה</span><input type="file" id="f_image" accept="image/*" hidden></label>
+              <button type="button" class="btn small danger hidden" id="removeImg">🗑 מחיקת תמונה</button>
+            </div>
+            <div class="hint" id="imgStatus">אפשר לצלם ישר מהטלפון או לבחור מהמחשב. התמונה תוקטן אוטומטית.</div>
           </div>
-          <button class="btn small danger hidden" id="removeImg">הסרת תמונה</button>
         </div>
         <div id="lpanes"></div>
 
@@ -172,6 +202,37 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
     <section id="reviewsView" class="hidden">
       <p class="hint" style="margin-top:0">כל הביקורות והתגובות מהאתר, החדשות למעלה. אפשר לענות, להסתיר או למחוק.</p>
       <div class="list" id="revlist"><div class="center">טוען...</div></div>
+    </section>
+
+    <!-- design -->
+    <section id="designView" class="hidden">
+      <div class="dsec">
+        <h2>🎨 ערכת נושא</h2>
+        <div class="hint">צבעים, כרטיסיות, כפתורים וגופנים של כל האתר. לחיצה מציגה מיד בתצוגה המקדימה למטה.</div>
+        <div class="tgrid" id="themeGrid"></div>
+      </div>
+      <div class="dsec">
+        <h2>🌿 עיטורים בצדדים</h2>
+        <div class="hint">איורים עדינים בשולי המסך (מוצגים במחשב ובמסכים רחבים, לא בטלפון).</div>
+        <div class="dgrid" id="decorGrid"></div>
+      </div>
+      <div class="dsec">
+        <h2>✉️ דוא״ל ליצירת קשר</h2>
+        <div class="hint">יופיע בהצהרת הנגישות ובמדיניות הפרטיות (לא חובה). אם ריק – הגולשים יתבקשו לכתוב תגובה באתר.</div>
+        <input type="text" id="contactEmail" dir="ltr" maxlength="120" placeholder="name@example.com" style="margin-top:8px">
+      </div>
+      <div class="dsec">
+        <div class="pvbar">
+          <h2 class="grow">👀 תצוגה מקדימה</h2>
+          <div class="seg"><button type="button" data-pv="desktop" class="on">🖥 מחשב</button><button type="button" data-pv="mobile">📱 טלפון</button></div>
+        </div>
+        <div class="pvwrap" id="pvWrap"><iframe id="pvFrame" title="תצוגה מקדימה של האתר"></iframe></div>
+        <div class="hint" style="margin-top:6px">זו רק תצוגה – השינוי יופיע לגולשים רק אחרי לחיצה על "שמירה".</div>
+      </div>
+      <div class="dsave">
+        <button class="btn primary" id="saveDesign">💾 שמירת העיצוב לאתר</button>
+        <span class="dirty hidden" id="dirty">● יש שינויים שלא נשמרו</span>
+      </div>
     </section>
 
     <!-- categories -->
@@ -210,8 +271,10 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   $('#recipesView').classList.toggle('hidden', b.dataset.tab !== 'recipes');
   $('#catsView').classList.toggle('hidden', b.dataset.tab !== 'cats');
   $('#reviewsView').classList.toggle('hidden', b.dataset.tab !== 'reviews');
+  $('#designView').classList.toggle('hidden', b.dataset.tab !== 'design');
   $('#editView').classList.add('hidden');
   if (b.dataset.tab === 'reviews') loadReviewsAdmin();
+  if (b.dataset.tab === 'design') openDesign();
 });
 
 /* ---------- data ---------- */
@@ -285,7 +348,7 @@ function openEditor(r){
   $('#f_visible').checked = r ? r.is_visible : true;
   LANGS.forEach(([l]) => FIELDS.forEach(f => $(`#f_${f}_${l}`).value = r?.[`${f}_${l}`] ?? ''));
   setImage(r?.image_url || null);
-  $('#aiStatus').textContent = ''; $('#f_image').value = ''; $('#imgStatus').textContent = 'אפשר לצלם ישר מהטלפון. התמונה תוקטן אוטומטית.';
+  $('#aiStatus').textContent = ''; $('#f_image').value = ''; $('#imgStatus').textContent = 'אפשר לצלם ישר מהטלפון או לבחור מהמחשב. התמונה תוקטן אוטומטית.';
   $('#recipesView').classList.add('hidden'); $('#editView').classList.remove('hidden');
   window.scrollTo(0, 0);
 }
@@ -296,10 +359,16 @@ $('#cancel1').onclick = $('#cancel2').onclick = closeEditor;
 function setImage(url){
   imageUrl = url;
   $('#imgPreview').classList.toggle('hidden', !url);
+  $('#imgEmpty').classList.toggle('hidden', !!url);
   $('#removeImg').classList.toggle('hidden', !url);
-  if (url) $('#imgPreview').src = url;
+  $('#imgPickTxt').textContent = url ? '🔄 החלפת תמונה' : '📷 העלאת תמונה';
+  if (url) $('#imgPreview').src = url; else $('#imgPreview').removeAttribute('src');
 }
-$('#removeImg').onclick = () => setImage(null);
+$('#removeImg').onclick = () => {
+  if (!confirm('להסיר את התמונה מהמתכון?')) return;
+  setImage(null);
+  $('#imgStatus').textContent = '🗑 התמונה הוסרה – לחצי "שמירה" כדי לעדכן את האתר.';
+};
 
 async function compress(file){
   try {
@@ -323,10 +392,11 @@ $('#f_image').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   const st = $('#imgStatus'); st.textContent = '⏳ מעלה תמונה...'; $('#save').disabled = true;
   try {
+    if (!/^image\//.test(file.type || 'image/')) throw new Error('הקובץ שנבחר אינו תמונה');
     setImage(await uploadBlob(await compress(file)));
-    st.textContent = '✅ התמונה הועלתה (לא לשכוח ללחוץ שמירה)';
+    st.textContent = '✅ התמונה הועלתה – לא לשכוח ללחוץ "שמירה"';
   } catch (err) { st.textContent = '❌ ההעלאה נכשלה'; fail(err); }
-  finally { $('#save').disabled = false; }
+  finally { $('#save').disabled = false; e.target.value = ''; }
 };
 
 /* ---------- AI: קריאת מתכון מתמונה ---------- */
@@ -414,122 +484,4 @@ async function catAction(a, card, btn){
       const p = { id, emoji: card.querySelector('.e').value.trim(), sort_order: card.querySelector('.o').value };
       card.querySelectorAll('[data-f]').forEach(i => p[i.dataset.f] = i.value.trim());
       if (!p.name_he) { toast('צריך לכתוב שם לקטגוריה', true); btn.disabled = false; return; }
-      await rpc('admin_save_category', { p }); toast(id ? 'הקטגוריה עודכנה ✓' : 'הקטגוריה נוספה ✓');
-    }
-    if (a === 'del') {
-      const c = cats.find(x => x.id === id);
-      if (!confirm(`למחוק את הקטגוריה "${catLabel(c)}"?\nהמתכונים שבה לא יימחקו, רק יישארו בלי קטגוריה.`)) { btn.disabled = false; return; }
-      await rpc('admin_delete_category', { p_id: id }); toast('הקטגוריה נמחקה');
-    }
-    await loadAll();
-  } catch (e) { fail(e); btn.disabled = false; }
-}
-
-/* ---------- reviews (admin) ---------- */
-let revs = [], replyOpen = null;
-const starsTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-const fmtDate = s => new Date(s).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-async function loadReviewsAdmin(){
-  try { revs = await rpc('admin_list_reviews', {}) || []; renderReviewsAdmin(); }
-  catch (e) { $('#revlist').innerHTML = '<div class="center">לא הצלחנו לטעון ביקורות</div>'; fail(e); }
-}
-function revItem(r){
-  return `<div class="rv ${r.is_hidden ? 'off' : ''}">
-    <div class="meta"><span class="who">${esc(r.author_name)}</span> ${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''} ${r.rating ? `<span class="stars">${starsTxt(r.rating)}</span>` : ''} · ${fmtDate(r.created_at)}${r.likes ? ` · ${r.likes} תגובות אימוג׳י` : ''}${r.is_hidden ? ' · <span class="badge">מוסתר</span>' : ''}</div>
-    <div class="body">${esc(r.body)}</div>
-    <div class="row" style="justify-content:flex-end">
-      ${r.parent_id ? '' : `<button class="btn small" data-ra="reply" data-id="${r.id}">↩ תשובה</button>`}
-      <button class="btn small" data-ra="hide" data-id="${r.id}">${r.is_hidden ? '👁 הצגה' : '🙈 הסתרה'}</button>
-      <button class="btn small danger" data-ra="del" data-id="${r.id}">🗑</button>
-    </div>
-  </div>`;
-}
-function renderReviewsAdmin(){
-  const el = $('#revlist');
-  const tops = revs.filter(r => !r.parent_id);
-  if (!tops.length) { el.innerHTML = '<div class="center">עוד אין ביקורות באתר 🙂</div>'; return; }
-  el.innerHTML = tops.map(r => `<div class="rv ${r.is_hidden ? 'off' : ''}">
-      <div class="meta">📖 <b>${esc(r.recipe_title || '')}</b></div>
-      ${revItem(r).replace(/^<div class="rv[^"]*">/, '<div>')}
-      <div class="reps">
-        ${revs.filter(x => x.parent_id === r.id).reverse().map(revItem).join('')}
-        ${replyOpen === r.id ? `<div class="rf">
-          <label style="margin:0">התשובה שלך <button type="button" class="emo-btn" data-emo="reply_${r.id}">😊 אימוג׳י</button></label>
-          <textarea id="reply_${r.id}" rows="3" style="min-height:70px" maxlength="1000"></textarea>
-          <div class="row"><button class="btn primary small" data-ra="send" data-id="${r.id}">שליחת תשובה</button><button class="btn small" data-ra="cancel">ביטול</button></div>
-        </div>` : ''}
-      </div>
-    </div>`).join('');
-  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => reviewAction(b.dataset.ra, +b.dataset.id, b));
-}
-async function reviewAction(a, id, btn){
-  const r = revs.find(x => x.id === id);
-  if (a === 'reply') { replyOpen = replyOpen === id ? null : id; renderReviewsAdmin(); const t = $('#reply_' + id); if (t) t.focus(); return; }
-  if (a === 'cancel') { replyOpen = null; renderReviewsAdmin(); return; }
-  btn.disabled = true;
-  try {
-    if (a === 'send') {
-      const body = $('#reply_' + id).value.trim();
-      if (!body) { toast('התשובה ריקה', true); btn.disabled = false; return; }
-      await rpc('admin_reply', { p_parent_id: id, p_body: body }); replyOpen = null; toast('התשובה פורסמה ✓');
-    }
-    if (a === 'hide') { await rpc('admin_set_review_hidden', { p_id: id, p_hidden: !r.is_hidden }); toast(r.is_hidden ? 'מוצג שוב באתר' : 'הוסתר מהאתר'); }
-    if (a === 'del') {
-      if (!confirm(r.parent_id ? 'למחוק את התגובה?' : 'למחוק את הביקורת וכל התגובות שלה?')) { btn.disabled = false; return; }
-      await rpc('admin_delete_review', { p_id: id }); toast('נמחק');
-    }
-    await loadReviewsAdmin();
-  } catch (e) { fail(e); btn.disabled = false; }
-}
-
-/* ---------- emoji picker ---------- */
-const EMOJI = {
-  'אוכל': '🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🥗🥘🫕🍝🍜🍲🍛🍣🍱🥟🍤🍙🍚🍘🍥🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛☕🍵🧃🥤🧋🍷🥂🍾🧂🥄🍴🍽️🔪🫙🧊',
-  'פרצופים': '😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤢🤮🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠',
-  'לבבות': '❤️🧡💛💚💙💜🤎🖤🤍💔❣️💕💞💓💗💖💘💝💟❤️‍🔥❤️‍🩹💌💋😻🫶🥰😍😘',
-  'ידיים וגוף': '👍👎👌🤌🤏✌️🤞🤟🤘🤙👈👉👆👇☝️✋🤚🖐️👋🤝🙏👏🙌👐🤲✍️💪👂👃👀👅👄🧠👶👧🧒👦👩🧑👨👵🧓👴👩‍🍳👨‍🍳🧑‍🍳🤰🤱👪',
-  'טבע וחיות': '🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐤🦆🐝🦋🐞🐢🐟🐠🦐🦑🐙🦀🌸🌺🌻🌹🌷🌼🌱🌿☘️🍀🍃🍂🍁🌵🌴🌳🍄🌾💐🌞🌙⭐🌟✨⚡🔥🌈☀️⛅☁️🌧️❄️☃️💧🌊',
-  'חגים ומסיבות': '🎉🎊🎈🎁🎂🕯️🍾🥂✡️🕎🍷🍯🍎🎀🎆🎇🏆🥇🎵🎶📸💐🌙⭐',
-  'סמלים': '✅✔️❌⚠️❗❓💡⏰⏱️⌛🔥💯🆕⭐🌟✨💫➡️⬅️⬆️⬇️↩️🔄➕➖✖️🟢🟡🔴🟠🔵🟣📌📍📝📖🛒🏠🌡️🍽️'
-};
-const seg = str => (typeof Intl !== 'undefined' && Intl.Segmenter)
-  ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(str)].map(x => x.segment).filter(x => x.trim())
-  : Array.from(str).filter(x => x.trim() && !/[\u200d\ufe0f]/.test(x));
-let emoTarget = null, emoCat = 'אוכל';
-function renderEmoji(){
-  const p = $('#emojiPop');
-  p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${Object.keys(EMOJI).map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${seg(EMOJI[k])[0]} ${k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
-    <div class="emo-grid">${seg(EMOJI[emoCat]).map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
-  p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { emoCat = b.dataset.cat; renderEmoji(); });
-  p.querySelector('.emo-x').onclick = () => p.classList.add('hidden');
-  p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => insertEmoji(b.dataset.e));
-}
-function insertEmoji(e){
-  const t = emoTarget; if (!t) return;
-  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? t.value.length;
-  t.setRangeText(e, a, b, 'end');
-  t.dispatchEvent(new Event('input', { bubbles: true }));
-}
-document.addEventListener('click', ev => {
-  const btn = ev.target.closest('.emo-btn');
-  const pop = $('#emojiPop');
-  if (btn) { ev.preventDefault(); emoTarget = document.getElementById(btn.dataset.emo); renderEmoji(); pop.classList.remove('hidden'); return; }
-  if (!pop.classList.contains('hidden') && !ev.composedPath().includes(pop)) pop.classList.add('hidden');
-});
-
-/* ---------- start ---------- */
-(async () => {
-  const gate = $('#gate');
-  if (!KEY) { gate.innerHTML = '🔒 הקישור חסר את מפתח הניהול.<br>פתחי את הקישור המלא ששלחו לך.'; return; }
-  try {
-    const ok = await rpc('admin_check', {});
-    if (!ok) { gate.innerHTML = '🔒 הקישור אינו תקין.'; return; }
-    store.set('momfood_admin_key', KEY);
-    buildPanes();
-    await loadAll();
-    gate.classList.add('hidden'); $('#app').classList.remove('hidden');
-  } catch (e) { console.error(e); gate.innerHTML = '⚠️ לא הצלחנו להתחבר. בדקי חיבור לאינטרנט ונסי שוב.<br><small>' + esc(e.message || '') + '</small>'; }
-})();
-</script>
-</body>
-</html>
+      await rpc('admin_save_category', { p }); toast(id ? 'הקטגוריה
