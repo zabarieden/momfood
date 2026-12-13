@@ -102,6 +102,11 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
 .dcard{border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 6px;cursor:pointer;font-weight:700;font-size:14px}
 .dcard span{display:block;font-size:26px;margin-bottom:2px}
+.dgroup{font-weight:800;font-size:15px;margin:14px 0 0;color:var(--soft)}
+.tipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tipcard{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
+.tipcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px #f3c9a8}
+.tipcard .mini{height:46px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:20px}
 .pvbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;background:#fff;padding:6px 12px;font-weight:700;cursor:pointer}
@@ -212,9 +217,14 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
         <div class="tgrid" id="themeGrid"></div>
       </div>
       <div class="dsec">
-        <h2>🌿 עיטורים בצדדים</h2>
-        <div class="hint">איורים עדינים בשולי המסך (מוצגים במחשב ובמסכים רחבים, לא בטלפון).</div>
-        <div class="dgrid" id="decorGrid"></div>
+        <h2>🌿 עיטורים</h2>
+        <div class="hint">שלוש צורות: עיטור בצדדים (צמוד לתוכן, במסכים רחבים), דוגמה עדינה ברקע (בכל המסכים), או זר למעלה ולמטה (בכל המסכים).</div>
+        <div id="decorGrid"></div>
+      </div>
+      <div class="dsec">
+        <h2>💡 עיצוב "הטיפים של אמא"</h2>
+        <div class="hint">איך תיבת הטיפים תיראה בדף המתכון. בלחיצה – התצוגה המקדימה עוברת לדף מתכון.</div>
+        <div class="tipgrid" id="tipsGrid"></div>
       </div>
       <div class="dsec">
         <h2>✉️ דוא״ל ליצירת קשר</h2>
@@ -224,6 +234,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
       <div class="dsec">
         <div class="pvbar">
           <h2 class="grow">👀 תצוגה מקדימה</h2>
+          <div class="seg"><button type="button" data-pvp="home" class="on">🏠 דף הבית</button><button type="button" data-pvp="recipe">📖 מתכון</button></div>
           <div class="seg"><button type="button" data-pv="desktop" class="on">🖥 מחשב</button><button type="button" data-pv="mobile">📱 טלפון</button></div>
         </div>
         <div class="pvwrap" id="pvWrap"><iframe id="pvFrame" title="תצוגה מקדימה של האתר"></iframe></div>
@@ -565,21 +576,45 @@ const THEMES = [
   ['terracotta','טרקוטה חמה','#f6ece4','#a8492a','#d98c5f','#3a241e'],
   ['minimal','מינימליסטי נקי','#ffffff','#1c1c1c','#9a9a9a','#5e5e5e']
 ];
-const DECOR_LIST = [
-  ['none','ללא עיטור','⬜'],['olive','ענפי זית','🫒'],['lavender','פרחי לבנדר','💜'],['citrus','פירות הדר','🍋'],['herbs','עשבי תיבול','🌿'],
-  ['wildflowers','פרחי בר','🌼'],['baking','מאפים וכלים','🥐'],['wheat','שיבולים','🌾'],['cherries','דובדבנים','🍒'],['mint','נענע ותה','🍃']
+const DECOR_GROUPS = [
+  ['🌿 בצדדים', [
+    ['none','ללא עיטור','⬜'],['olive','ענפי זית','🫒'],['lavender','פרחי לבנדר','💜'],['citrus','פירות הדר','🍋'],['herbs','עשבי תיבול','🌿'],
+    ['wildflowers','פרחי בר','🌼'],['baking','מאפים וכלים','🥐'],['wheat','שיבולים','🌾'],['cherries','דובדבנים','🍒'],['mint','נענע ותה','🍃'],
+    ['roses','ורדים','🌹'],['tulips','צבעונים','🌷'],['sunflowers','חמניות','🌻'],['anemones','כלניות','🌺'],['strawberries','תותים','🍓'],
+    ['grapes','ענבים','🍇'],['pomegranates','רימונים','🔴'],['hearts','לבבות','💕'],['stars','כוכבים ונצנוצים','✨'],['chili','פלפלים חריפים','🌶️']
+  ]],
+  ['✨ דוגמה עדינה ברקע', [
+    ['bg_hearts','לבבות קטנים','💗'],['bg_veggies','ירקות','🥕'],['bg_fruit','פירות','🍎'],['bg_baking','מאפים','🧁'],['bg_utensils','כלי מטבח','🥄'],
+    ['bg_coffee','קפה ותה','☕'],['bg_confetti','קונפטי חגיגי','🎊'],['bg_citrus','פרוסות הדר','🍊'],['bg_leaves','עלים','🍃'],['bg_flowers','פרחים קטנים','🌼']
+  ]],
+  ['🎀 זר למעלה ולמטה', [
+    ['g_bunting','דגלונים','🚩'],['g_leaves','זר עלים','🌿'],['g_olive','זר זית','🫒'],['g_flowers','זר פרחים','💐'],['g_fruit','שרשרת פירות','🍋'],
+    ['g_lights','שרשרת אורות','💡'],['g_hearts','שרשרת לבבות','❤️'],['g_holiday','תפוח בדבש ורימון','🍯'],['g_lace','תחרה','🤍'],['g_waves','גלים','🌊']
+  ]]
 ];
-let look = { theme: 'notebook', decor: 'none', contact_email: '' }, savedLook = null, pvMode = 'desktop', designReady = false;
+const TIPS_LIST = [
+  ['note','פתק צהוב','background:#fff3a6;transform:rotate(-2deg);box-shadow:0 4px 8px rgba(0,0,0,.15)'],
+  ['stripe','כרטיס עם פס','background:#fbefe8;border-right:6px solid #b04a26'],
+  ['bubble','בועת דיבור','background:#fbe3c4;border-radius:20px'],
+  ['quote','ציטוט','background:#fff;font-family:Georgia;font-size:34px;color:#e3a03a'],
+  ['paper','דף מחברת','background:#fffdf6 linear-gradient(transparent 11px,#d7e3f2 12px) 0 0/100% 12px;border-right:2px solid #e9a3a3'],
+  ['ribbon','סרט כותרת','background:linear-gradient(#b04a26 0 14px,#fbefe8 14px)'],
+  ['soft','רך עם עיגול','background:#fdf0dc;border-radius:22px'],
+  ['tag','תווית צבעונית','background:#b04a26;color:#fff'],
+  ['chalk','לוח גיר','background:#2d4436;box-shadow:inset 0 0 0 4px #6b4a2b;color:#fff'],
+  ['elegant','אלגנטי','background:#fff;border-top:1px solid #e3a03a;border-bottom:1px solid #e3a03a']
+];
+let look = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '' }, savedLook = null, pvMode = 'desktop', pvPage = 'home', designReady = false;
 
 async function openDesign(){
   if (!designReady) {
     const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
     if (error) { fail(error); return; }
-    if (data) look = { theme: data.theme, decor: data.decor, contact_email: data.contact_email || '' };
+    if (data) look = { theme: data.theme, decor: data.decor, tips_style: data.tips_style || 'note', contact_email: data.contact_email || '' };
     savedLook = { ...look };
     $('#contactEmail').value = look.contact_email;
     designReady = true;
-    const pr = new URLSearchParams({ preview: '1', theme: look.theme, decor: look.decor, contact: look.contact_email });
+    const pr = new URLSearchParams({ preview: '1', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email });
     $('#pvFrame').src = 'index.html?' + pr.toString();
   }
   renderDesign(); sizePreview();
@@ -588,16 +623,28 @@ function renderDesign(){
   $('#themeGrid').innerHTML = THEMES.map(([id, name, bg, a1, a2, ink]) => `<button type="button" class="tcard" data-theme="${id}" aria-pressed="${look.theme === id}">
       <span class="sw" style="background:${bg}"><i style="background:${a1}"></i><i style="background:${a2}"></i><i style="background:${ink}"></i></span>
       <span class="nm">${name}</span></button>`).join('');
-  $('#decorGrid').innerHTML = DECOR_LIST.map(([id, name, ic]) => `<button type="button" class="dcard" data-decor="${id}" aria-pressed="${look.decor === id}"><span>${ic}</span>${name}</button>`).join('');
+  $('#decorGrid').innerHTML = DECOR_GROUPS.map(([g, list]) => `<div class="dgroup">${g}</div><div class="dgrid">` +
+    list.map(([id, name, ic]) => `<button type="button" class="dcard" data-decor="${id}" aria-pressed="${look.decor === id}"><span>${ic}</span>${name}</button>`).join('') + '</div>').join('');
+  $('#tipsGrid').innerHTML = TIPS_LIST.map(([id, name, css]) => `<button type="button" class="tipcard" data-tips="${id}" aria-pressed="${look.tips_style === id}"><span class="mini" style="${css}">💡</span>${name}</button>`).join('');
   $('#themeGrid').querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { look.theme = b.dataset.theme; changed(); });
   $('#decorGrid').querySelectorAll('[data-decor]').forEach(b => b.onclick = () => { look.decor = b.dataset.decor; changed(); });
-  const dirty = savedLook && (look.theme !== savedLook.theme || look.decor !== savedLook.decor || look.contact_email !== savedLook.contact_email);
+  $('#tipsGrid').querySelectorAll('[data-tips]').forEach(b => b.onclick = () => { look.tips_style = b.dataset.tips; setPvPage('recipe'); changed(); });
+  const dirty = savedLook && ['theme','decor','tips_style','contact_email'].some(k => look[k] !== savedLook[k]);
   $('#dirty').classList.toggle('hidden', !dirty);
 }
 function pushPreview(){
   const w = $('#pvFrame').contentWindow;
-  if (w) w.postMessage({ type: 'momfood-look', theme: look.theme, decor: look.decor, contact: look.contact_email }, location.origin);
+  if (w) w.postMessage({ type: 'momfood-look', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email }, location.origin);
 }
+function setPvPage(page){
+  pvPage = page;
+  document.querySelectorAll('[data-pvp]').forEach(x => x.classList.toggle('on', x.dataset.pvp === page));
+  const w = $('#pvFrame').contentWindow; if (!w) return;
+  if (page === 'home') { w.location.hash = ''; return; }
+  const r = recipes.find(x => x.is_visible && (x.tips_he || '').trim()) || recipes.find(x => x.is_visible);
+  if (r) w.location.hash = '/r/' + r.id; else toast('אין עדיין מתכון להצגה', true);
+}
+document.querySelectorAll('[data-pvp]').forEach(b => b.onclick = () => setPvPage(b.dataset.pvp));
 function changed(){ renderDesign(); pushPreview(); }
 $('#contactEmail').oninput = e => { look.contact_email = e.target.value.trim(); changed(); };
 $('#pvFrame').addEventListener('load', pushPreview);
@@ -621,7 +668,7 @@ $('#saveDesign').onclick = async () => {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('כתובת הדוא״ל לא נראית תקינה', true); return; }
   const btn = $('#saveDesign'); btn.disabled = true; btn.textContent = '⏳ שומר...';
   try {
-    await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_contact: email });
+    await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_tips: look.tips_style, p_contact: email });
     savedLook = { ...look }; renderDesign(); toast('העיצוב נשמר – כל הגולשים רואים אותו עכשיו ✓');
   } catch (e) { fail(e); }
   finally { btn.disabled = false; btn.textContent = '💾 שמירת העיצוב לאתר'; }
