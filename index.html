@@ -32,8 +32,15 @@ function mfLoadFonts(theme){
   let look = {};
   try { look = JSON.parse(localStorage.getItem('momfood_look') || '{}'); } catch(e) {}
   const theme = qs.get('theme') || look.theme || 'notebook';
-  document.documentElement.dataset.theme = MF_FONTS[theme] ? theme : 'notebook';
-  mfLoadFonts(document.documentElement.dataset.theme);
+  const html = document.documentElement;
+  html.dataset.theme = MF_FONTS[theme] ? theme : 'notebook';
+  html.dataset.tips = qs.get('tips') || look.tips || 'note';
+  mfLoadFonts(html.dataset.theme);
+  try {
+    const a = JSON.parse(localStorage.getItem('momfood_a11y') || '{}');
+    (a.flags || []).forEach(f => html.classList.add('a-' + f));
+    if (a.fs) html.style.zoom = 1 + a.fs * 0.1;
+  } catch(e) {}
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -80,16 +87,21 @@ img{max-width:100%;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* עיטורים בצדדים */
-.decor{position:fixed;top:96px;bottom:16px;width:max(56px,min(150px,calc((100vw - 1120px) / 2)));pointer-events:none;z-index:0;opacity:.7}
-.decor-l{left:4px}
-.decor-r{right:4px;transform:scaleX(-1)}
+/* עיטורים: בצדדים (צמודים לתוכן), ברקע, וזר למעלה ולמטה */
+.decor{--dw:clamp(60px,calc((100vw - 1100px) / 2 - 24px),170px);position:fixed;top:100px;bottom:20px;width:var(--dw);pointer-events:none;z-index:0;opacity:.75}
+.decor-l{left:max(4px,calc(50vw - 550px - var(--dw) - 10px))}
+.decor-r{right:max(4px,calc(50vw - 550px - var(--dw) - 10px));transform:scaleX(-1)}
 .decor svg{width:100%;height:100%}
-.decor .st{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
-.decor .lf{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:var(--accent);stroke-width:1.2}
-.decor .fr{fill:color-mix(in srgb,var(--accent2) 60%,transparent);stroke:var(--accent);stroke-width:1.1}
-.decor .ln{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:980px){.decor{display:none}}
+.decor-bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.3}
+.garland{position:relative;z-index:1;height:64px;margin:0 auto;max-width:1100px;pointer-events:none;opacity:.85}
+.garland svg{display:block;width:100%;height:64px}
+.garland.bot{margin-top:10px}
+.decor .st,.decor-bg .st,.garland .st{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+.decor .lf,.decor-bg .lf,.garland .lf{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:var(--accent);stroke-width:1.2}
+.decor .fr,.decor-bg .fr,.garland .fr{fill:color-mix(in srgb,var(--accent2) 60%,transparent);stroke:var(--accent);stroke-width:1.1}
+.decor .ln,.decor-bg .ln,.garland .ln{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.decor .dk,.decor-bg .dk,.garland .dk{fill:var(--accent);stroke:none}
+@media (max-width:1180px){.decor{display:none}}
 
 /* header */
 header{background:var(--card);border-bottom:3px double var(--line);position:sticky;top:0;z-index:20}
@@ -166,9 +178,50 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .steps{counter-reset:s;list-style:none;margin:0;padding:0}
 .steps li{counter-increment:s;position:relative;padding:4px 0 16px;padding-inline-start:48px}
 .steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:700}
-.tips{margin-top:30px;background:color-mix(in srgb,var(--accent2) 16%,var(--card));border:2px dashed var(--accent2);border-radius:var(--radius);padding:18px 22px}
+/* ===== הטיפים של אמא – 10 סגנונות ===== */
+.tips{margin-top:30px;display:flex;gap:14px;align-items:flex-start;padding:18px 22px;border-radius:var(--radius);position:relative}
+.tips .ti{font-size:26px;line-height:1;flex:0 0 auto}
 .tips h3{font-size:22px;margin-bottom:6px}
 .tips p{margin:0;white-space:pre-line}
+/* 1. פתק צהוב */
+[data-tips="note"] .tips{background:#fff3a6;color:#3a3220;border-radius:4px;box-shadow:0 10px 18px -8px rgba(80,60,0,.35);transform:rotate(-.6deg)}
+[data-tips="note"] .tips h3{color:#7a5a00}
+[data-tips="note"] .tips::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* 2. כרטיס עם פס צבע */
+[data-tips="stripe"] .tips{background:color-mix(in srgb,var(--accent) 7%,var(--card));border-inline-start:6px solid var(--accent);border-radius:6px calc(var(--radius) - 2px) calc(var(--radius) - 2px) 6px}
+[data-tips="stripe"] .tips h3{color:var(--accent)}
+/* 3. בועת דיבור */
+[data-tips="bubble"] .tips{background:color-mix(in srgb,var(--accent2) 22%,var(--card));border-radius:26px;margin-bottom:14px}
+[data-tips="bubble"] .tips::after{content:"";position:absolute;bottom:-14px;inset-inline-start:48px;border:14px solid transparent;border-top-color:color-mix(in srgb,var(--accent2) 22%,var(--card));border-bottom:0}
+/* 4. ציטוט */
+[data-tips="quote"] .tips{background:transparent;padding:10px 64px 10px 10px;display:block}
+[data-tips="quote"] .tips .ti{display:none}
+[data-tips="quote"] .tips::before{content:"”";position:absolute;inset-inline-start:0;top:-18px;font-family:Georgia,serif;font-size:96px;line-height:1;color:var(--accent2)}
+[data-tips="quote"] .tips p{font-size:20px;font-style:italic;font-family:var(--hf)}
+[data-tips="quote"] .tips h3{font-size:15px;color:var(--soft);font-family:var(--bf);font-weight:700;margin-bottom:4px}
+/* 5. דף מחברת עם שורות */
+[data-tips="paper"] .tips{background-color:#fffdf6;color:#2f2a22;background-image:linear-gradient(transparent 29px,#d7e3f2 30px);background-size:100% 30px;line-height:30px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.08);border-inline-start:2px solid #e9a3a3}
+[data-tips="paper"] .tips h3{line-height:30px;margin-bottom:0;color:#8a3b3b}
+[data-tips="paper"] .tips p{line-height:30px}
+/* 6. סרט כותרת */
+[data-tips="ribbon"] .tips{background:color-mix(in srgb,var(--accent) 6%,var(--card));display:block;padding:44px 22px 18px;box-shadow:var(--shadow)}
+[data-tips="ribbon"] .tips .ti{display:none}
+[data-tips="ribbon"] .tips h3{position:absolute;top:-12px;inset-inline-start:18px;background:var(--accent);color:var(--on);font-size:17px;padding:7px 18px 7px 22px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+/* 7. רך עם אייקון בעיגול */
+[data-tips="soft"] .tips{background:color-mix(in srgb,var(--accent2) 14%,var(--card));border-radius:24px}
+[data-tips="soft"] .tips .ti{width:52px;height:52px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+/* 8. תווית */
+[data-tips="tag"] .tips{background:var(--accent);color:var(--on);border-radius:var(--radius)}
+[data-tips="tag"] .tips h3{color:var(--on)}
+[data-tips="tag"] .tips .ti{background:var(--card);border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+/* 9. לוח גיר */
+[data-tips="chalk"] .tips{background:#2d4436;color:#f3efe4;border-radius:10px;box-shadow:inset 0 0 0 8px #6b4a2b,inset 0 0 0 10px #4a321c,0 6px 16px rgba(0,0,0,.2);padding:26px 30px}
+[data-tips="chalk"] .tips h3{color:#ffe9a8;letter-spacing:.5px}
+/* 10. אלגנטי עם קווים דקים */
+[data-tips="elegant"] .tips{background:transparent;border-top:1px solid var(--accent2);border-bottom:1px solid var(--accent2);border-radius:0;display:block;text-align:center;padding:22px 10px}
+[data-tips="elegant"] .tips .ti{display:block;margin:0 auto 6px}
+[data-tips="elegant"] .tips h3{color:var(--accent);letter-spacing:1px}
+[data-tips="elegant"] .tips p{font-family:var(--hf);font-size:19px}
 
 /* reviews */
 .hint{color:var(--soft);font-size:13px}
@@ -202,7 +255,10 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 footer.site{position:relative;z-index:1;margin-top:20px;background:var(--card);border-top:3px double var(--line);color:var(--soft)}
 footer.site .in{max-width:1100px;margin:0 auto;padding:26px 18px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .flinks{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center}
-.flinks button{border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:4px 2px;text-decoration:underline;text-underline-offset:4px}
+.flinks{gap:4px 6px}
+.flinks button{border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:6px 12px;border-radius:20px;text-decoration:none;transition:background .15s}
+.flinks button:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.flinks .sep{color:var(--line);align-self:center}
 .credit{font-size:14px}
 .credit .heart{color:var(--accent)}
 .credit b{font-family:var(--hf);color:var(--ink);font-size:17px}
@@ -219,6 +275,37 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
 .mbody ul{padding-inline-start:22px;margin:4px 0}
 .mbody .upd{color:var(--soft);font-size:13px;margin-top:18px}
 
+/* ===== תפריט נגישות ===== */
+.a11y-btn{position:fixed;bottom:16px;left:16px;z-index:60;width:54px;height:54px;border-radius:50%;border:3px solid var(--card);background:#1957b5;color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.a11y-panel{position:fixed;bottom:80px;left:16px;z-index:61;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:14px;font-family:var(--bf)}
+.a11y-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:18px}
+.a11y-h button{border:1.5px solid var(--line);background:var(--paper);border-radius:50%;width:34px;height:34px}
+.a11y-size{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.a11y-size span{flex:1;font-weight:700}
+.a11y-size button{width:40px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.a11y-size b{min-width:46px;text-align:center}
+.a11y-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a11y-grid button{border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px;color:var(--ink);text-align:center}
+.a11y-grid button[aria-pressed="true"]{border-color:#1957b5;background:#e3edfb;color:#0d2f66}
+.a11y-foot{display:flex;gap:8px;margin-top:10px}
+.a11y-foot button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px;font-weight:700;color:var(--ink)}
+html.a-contrast{--paper:#fff;--card:#fff;--ink:#000;--soft:#1f1f1f;--accent:#0b3d91;--on:#fff;--accent2:#a34a00;--line:#000;--shadow:none}
+html.a-dark{--paper:#000;--card:#0c0c0c;--ink:#fff;--soft:#f2f2f2;--accent:#ffd400;--on:#000;--accent2:#33e1ff;--line:#fff;--shadow:none}
+html.a-contrast body,html.a-dark body{background-image:none!important}
+html.a-contrast .card,html.a-dark .card,html.a-contrast .sheet,html.a-dark .sheet{border-width:2px}
+html.a-gray{filter:grayscale(1)}
+html.a-links a:not(.card):not(.brand):not(.skip),html.a-links .linkbtn,html.a-links .flinks button,html.a-links .chip{text-decoration:underline!important;text-underline-offset:3px;background:#ffef5a!important;color:#000!important}
+html.a-links .card{outline:3px solid #ffd400;outline-offset:2px}
+html.a-links .card h3{text-decoration:underline;text-underline-offset:4px}
+html.a-font{--hf:Arial,'Heebo',sans-serif;--bf:Arial,'Heebo',sans-serif}
+html.a-font body{letter-spacing:.02em}
+html.a-spacing body{line-height:2.1}
+html.a-spacing p,html.a-spacing li{letter-spacing:.04em;word-spacing:.12em}
+html.a-still .decor,html.a-still .decor-bg,html.a-still .garland{display:none!important}
+html.a-still *{transition:none!important;animation:none!important}
+html.a-still .card:hover{transform:none}
+html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 15-12 3 7 14-5 2-7-14-9 8z' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
+
 .loading{text-align:center;padding:60px;color:var(--soft)}
 .hidden{display:none!important}
 
@@ -228,7 +315,7 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
 .pdf-mode .cols{grid-template-columns:1fr 1.5fr!important}
 .pdf-mode .ing li,.pdf-mode .steps li{break-inside:avoid}
 @media print{
-  header,footer,.toolbar,.no-pdf,.decor,#reviewsSec{display:none!important}
+  header,footer,.toolbar,.no-pdf,.decor,.decor-bg,.garland,#reviewsSec,.a11y-btn,.a11y-panel{display:none!important}
   body{background:#fff!important}
   .sheet{box-shadow:none;border:0}
 }
@@ -238,6 +325,7 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
 <a class="skip" href="#main">דילוג לתוכן</a>
 <div class="decor decor-l" id="decorL" aria-hidden="true"></div>
 <div class="decor decor-r" id="decorR" aria-hidden="true"></div>
+<div id="decorBg" aria-hidden="true"></div>
 
 <header>
   <div class="wrap hbar">
@@ -247,6 +335,7 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
     </a>
   </div>
 </header>
+<div class="garland top" id="garTop" aria-hidden="true"></div>
 
 <main class="wrap" id="main" tabindex="-1">
   <section id="list" aria-label="רשימת מתכונים">
@@ -262,11 +351,12 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
   <section id="reviewsSec" class="hidden" aria-label="ביקורות ותגובות"></section>
 </main>
 
+<div class="garland bot" id="garBot" aria-hidden="true"></div>
 <footer class="site">
   <div class="in">
     <nav class="flinks" aria-label="מידע על האתר">
-      <button type="button" data-modal="terms">תנאי שימוש</button>
-      <button type="button" data-modal="a11y">הצהרת נגישות</button>
+      <button type="button" data-modal="terms">תנאי שימוש</button><span class="sep" aria-hidden="true">·</span>
+      <button type="button" data-modal="a11y">הצהרת נגישות</button><span class="sep" aria-hidden="true">·</span>
       <button type="button" data-modal="privacy">מדיניות פרטיות</button>
     </nav>
     <div class="credit">
@@ -275,6 +365,23 @@ dialog.modal::backdrop{background:rgba(30,20,15,.5)}
     </div>
   </div>
 </footer>
+
+<button type="button" class="a11y-btn" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel" aria-label="תפריט נגישות"><span aria-hidden="true">♿</span></button>
+<div class="a11y-panel hidden" id="a11yPanel" role="dialog" aria-label="התאמות נגישות">
+  <div class="a11y-h"><b>♿ התאמות נגישות</b><button type="button" id="a11yClose" aria-label="סגירת תפריט הנגישות">✕</button></div>
+  <div class="a11y-size"><span>גודל טקסט</span><button type="button" data-fs="-1" aria-label="הקטנת טקסט">א−</button><b id="fsVal" aria-live="polite">100%</b><button type="button" data-fs="1" aria-label="הגדלת טקסט">א+</button></div>
+  <div class="a11y-grid">
+    <button type="button" data-a11y="contrast" aria-pressed="false">◐ ניגודיות גבוהה</button>
+    <button type="button" data-a11y="dark" aria-pressed="false">🌙 רקע כהה</button>
+    <button type="button" data-a11y="gray" aria-pressed="false">⚫ גווני אפור</button>
+    <button type="button" data-a11y="links" aria-pressed="false">🔗 הדגשת קישורים</button>
+    <button type="button" data-a11y="font" aria-pressed="false">🔤 גופן קריא</button>
+    <button type="button" data-a11y="spacing" aria-pressed="false">↕ ריווח טקסט</button>
+    <button type="button" data-a11y="still" aria-pressed="false">⏸ עצירת אנימציות</button>
+    <button type="button" data-a11y="cursor" aria-pressed="false">🖱 סמן גדול</button>
+  </div>
+  <div class="a11y-foot"><button type="button" id="a11yReset">↺ איפוס</button><button type="button" data-modal="a11y">הצהרת נגישות</button></div>
+</div>
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
   <div class="mhead"><h2 id="mTitle"></h2><button type="button" class="mclose" id="mClose" aria-label="סגירת החלון">✕</button></div>
@@ -292,7 +399,7 @@ const PREVIEW = QS.has('preview');
 const T = {
   title:'המטבח של אמא',subtitle:'מתכונים באהבה',heroTitle:'מה מבשלים היום?',heroSub:'כל המתכונים של אמא במקום אחד',
   search:'חיפוש מתכון או מצרך...',all:'הכל',servings:'מנות',minutes:'דק׳',ingredients:'מצרכים',steps:'אופן ההכנה',
-  tips:'💡 הטיפים של אמא',pdf:'⬇ הורדת PDF',back:'→ לכל המתכונים',empty:'לא נמצאו מתכונים',loading:'טוען מתכונים...',
+  tips:'הטיפים של אמא',pdf:'⬇ הורדת PDF',back:'→ לכל המתכונים',empty:'לא נמצאו מתכונים',loading:'טוען מתכונים...',
   clear:'ניקוי סימונים',error:'לא הצלחנו לטעון את המתכונים. נסו לרענן.',notFound:'המתכון לא נמצא'
 };
 
@@ -303,7 +410,7 @@ const store = {
 
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
 let ratings = {}, reviews = [], revRecipe = null, openReply = null, newRating = 0;
-let settings = { theme: 'notebook', decor: 'none', contact_email: '' };
+let settings = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '' };
 const REACTS = ['👍','❤️','😋','😂','😮','👏'];
 const REACT_NAMES = {'👍':'אהבתי','❤️':'לב','😋':'טעים','😂':'מצחיק','😮':'וואו','👏':'כל הכבוד'};
 const DEVICE = (() => {
@@ -348,9 +455,103 @@ function grainStalk(p0, p1, p2, n = 7){
   }
   return s;
 }
+/* ---- ספריית איורים קטנים (מרוכזים סביב 0,0) ---- */
+const G = (x, y, sc, r, inner) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r || 0}) scale(${sc || 1})">${inner}</g>`;
+const petals = (n, rx, ry, dist, cls = 'fr') => { let p = ''; for (let a = 0; a < n; a++) p += `<ellipse class="${cls}" cx="0" cy="${-dist}" rx="${rx}" ry="${ry}" transform="rotate(${f1(a * 360 / n)})"/>`; return p; };
+const M = {
+  heart: '<path class="fr" d="M0 9C-15-1-11-14-3-12C0-11 0-8 0-7C0-8 0-11 3-12C11-14 15-1 0 9Z"/>',
+  star: '<path class="fr" d="M0-12L3-4L12-4L5 2L8 11L0 5L-8 11L-5 2L-12-4L-3-4Z"/>',
+  sparkle: '<path class="fr" d="M0-11Q1-1 11 0Q1 1 0 11Q-1 1-11 0Q-1-1 0-11Z"/>',
+  dot: '<circle class="fr" r="3.2"/>',
+  squiggle: '<path class="ln" d="M-11 0Q-5.5-7 0 0T11 0"/>',
+  daisy: petals(8, 3.6, 7, 8, 'lf') + '<circle class="fr" r="4.5"/>',
+  flower5: petals(5, 4.5, 6, 6) + '<circle class="dk" r="3"/>',
+  poppy: petals(5, 7, 7.5, 7) + '<circle class="dk" r="4"/><circle class="ln" r="6.5"/>',
+  sunflower: petals(14, 2.8, 7, 11) + '<circle class="dk" r="7"/>',
+  tulip: '<path class="fr" d="M-9-2Q-10-14-5-16L-2-9L0-17L2-9L5-16Q10-14 9-2Q8 8 0 8Q-8 8-9-2Z"/>',
+  rose: '<circle class="fr" r="11"/><path class="ln" d="M0-1A3 3 0 1 1 3 2A6 6 0 1 1-5 0A8.5 8.5 0 1 1 6 7"/>',
+  strawberry: '<path class="fr" d="M0 14C-10 6-12-4-8-7C-4-9 4-9 8-7C12-4 10 6 0 14Z"/><path class="lf" d="M-8-7L-4-12L0-8L4-12L8-7Q0-4-8-7Z"/><path class="ln" d="M-4-1h.1M3-2h.1M0 3h.1M-4 6h.1M4 5h.1"/>',
+  cherry: '<path class="ln" d="M0-14Q-8-6-6 4M0-14Q3-4 6 6"/><circle class="fr" cx="-6" cy="8" r="6"/><circle class="fr" cx="6" cy="10" r="6"/>',
+  grapes: '<path class="ln" d="M0-16V-10"/><circle class="fr" cx="-8" cy="-6" r="4.5"/><circle class="fr" cx="0" cy="-6" r="4.5"/><circle class="fr" cx="8" cy="-6" r="4.5"/><circle class="fr" cx="-4" cy="2" r="4.5"/><circle class="fr" cx="4" cy="2" r="4.5"/><circle class="fr" cx="0" cy="10" r="4.5"/>',
+  pomegranate: '<circle class="fr" r="11"/><path class="lf" d="M-4-9L-5-15L-2-12L0-16L2-12L5-15L4-9Z"/><path class="ln" d="M-6-3Q-7 3-3 6"/>',
+  lemon: '<ellipse class="fr" rx="12" ry="9"/><path class="ln" d="M12 0H15M-12 0H-15"/>',
+  apple: '<path class="fr" d="M0-6C6-12 13-6 12 2C11 10 5 13 0 10C-5 13-11 10-12 2C-13-6-6-12 0-6Z"/><path class="ln" d="M0-6Q1-11 3-13"/><path class="lf" d="M2-11Q8-15 11-11Q6-8 2-11Z"/>',
+  pear: '<path class="fr" d="M0-12C4-12 4-6 5-3C10 1 9 12 0 12C-9 12-10 1-5-3C-4-6-4-12 0-12Z"/><path class="ln" d="M0-12L1-16"/>',
+  tomato: '<circle class="fr" r="11"/><path class="lf" d="M0-9L3-13L4-8L9-9L5-6L6-2L1-5L-3-2L-3-6L-8-8L-3-9L-2-13Z"/>',
+  carrot: '<path class="fr" d="M-5-8H5L0 16Z"/><path class="ln" d="M-2-2H1M-1 4H1"/><path class="lf" d="M0-8Q-6-16-4-20Q0-14 0-8Q0-16 4-20Q6-14 0-8Z"/>',
+  chili: '<path class="fr" d="M-3-10Q8-4 4 8Q1 15-6 16Q2 10 0 2Q-2-4-6-8Z"/><path class="lf" d="M-6-8Q-4-13 0-12L-3-10Z"/>',
+  garlic: '<path class="fr" d="M0-12Q2-6 8-2Q13 4 8 10Q0 14-8 10Q-13 4-8-2Q-2-6 0-12Z"/><path class="ln" d="M0-6Q-3 2 0 12M0-6Q3 2 0 12"/>',
+  mushroom: '<path class="fr" d="M-13 0Q-12-13 0-13Q12-13 13 0Z"/><path class="lf" d="M-5 0H5L4 11H-4Z"/><circle class="ln" cx="-5" cy="-6" r="2"/><circle class="ln" cx="4" cy="-8" r="1.6"/>',
+  egg: '<path class="fr" d="M0-13C7-13 10 0 9 4C8 10 4 13 0 13C-4 13-8 10-9 4C-10 0-7-13 0-13Z"/>',
+  croissant: '<path class="fr" d="M-14 4Q-12-8 0-9Q12-8 14 4Q8 0 4 1Q0-2-4 1Q-8 0-14 4Z"/><path class="ln" d="M-6-6L-4 0M0-8V-2M6-6L4 0"/>',
+  cookie: '<circle class="fr" r="11"/><circle class="dk" cx="-4" cy="-3" r="1.8"/><circle class="dk" cx="4" cy="-4" r="1.6"/><circle class="dk" cx="2" cy="4" r="1.8"/><circle class="dk" cx="-5" cy="5" r="1.4"/>',
+  cupcake: '<path class="fr" d="M-11 0Q-10-12 0-12Q10-12 11 0Z"/><path class="lf" d="M-10 0H10L7 12H-7Z"/><path class="ln" d="M-4 1L-3 11M0 1V11M4 1L3 11"/><circle class="dk" cx="0" cy="-14" r="2.5"/>',
+  bread: '<path class="fr" d="M-14 6Q-15-8 0-9Q15-8 14 6Z"/><path class="ln" d="M-7-5L-4 1M0-6L2 1M6-5L8 1"/>',
+  cup: '<path class="fr" d="M-10-6H8V4Q8 11-1 11Q-10 11-10 4Z"/><path class="ln" d="M8-3Q14-3 13 2Q12 6 7 6M-13 13H11M-4-10Q-6-13-4-16M1-10Q-1-13 1-16"/>',
+  teapot: '<path class="fr" d="M-9-4Q-10 9 0 10Q10 9 9-4Z"/><path class="ln" d="M-9-4H9M9 0Q15-2 15-8M-9-1Q-15-1-14 5Q-13 8-8 7M0-4V-8M-3-8H3"/>',
+  bean: '<g transform="rotate(25)"><ellipse class="fr" rx="5" ry="7"/><path class="ln" d="M-1-6Q2 0-1 6"/></g>',
+  spoon: '<ellipse class="lf" cx="0" cy="-9" rx="5" ry="7"/><path class="ln" d="M0-2V15"/>',
+  fork: '<path class="ln" d="M-4-16V-7Q-4-3 0-3Q4-3 4-7V-16M0-16V-4M0-3V15"/>',
+  whisk: '<path class="ln" d="M0 6V16"/><path class="ln" d="M0 6C-7-2-6-15 0-18C6-15 7-2 0 6ZM0 6C-3-2-3-14 0-18C3-14 3-2 0 6Z"/>',
+  pin: '<g transform="rotate(-30)"><rect class="lf" x="-12" y="-4" width="24" height="8" rx="4"/><path class="ln" d="M-12 0H-18M12 0H18"/></g>',
+  honey: '<path class="fr" d="M-8-6H8V9Q8 12 5 12H-5Q-8 12-8 9Z"/><rect class="lf" x="-9" y="-10" width="18" height="4" rx="2"/><path class="ln" d="M-8 0Q-4 4 0 0T8 0"/>',
+  leaf: '<path class="lf" d="M-12 0Q-2-8 12 0Q-2 8-12 0Z"/><path class="ln" d="M-10 0H10"/>',
+  olive: '<ellipse class="fr" rx="5" ry="7"/>',
+  slice: '<circle class="fr" r="12"/><circle class="ln" r="9"/><path class="ln" d="M0-9V9M-9 0H9M-6.4-6.4L6.4 6.4M6.4-6.4L-6.4 6.4"/>',
+  bulb: '<path class="ln" d="M0-4V0"/><rect class="lf" x="-3" y="0" width="6" height="4" rx="1"/><path class="fr" d="M0 4C6 4 7 12 0 20C-7 12-6 4 0 4Z"/>',
+  flag: '<path class="fr" d="M-11 0H11L0 20Z"/>'
+};
+const motif = (name, x, y, sc, r) => G(x, y, sc, r, M[name] || '');
+
+/* ---- בוני עיצוב ---- */
+function vine(list, { every = 2, scale = 1, leaves = true, amp = 16, step = 40 } = {}){
+  list = [].concat(list);
+  let s = stem(amp, 120, 0.6);
+  for (let y = 650, i = 0; y > 40; y -= step, i++) {
+    const x = vx(y, amp, 120, 0.6), side = i % 2 ? 1 : -1;
+    if (leaves) s += leafV(x, y, side > 0 ? -35 : -145, 34, 9);
+    if (i % every === 0) s += motif(list[(i / every) % list.length | 0], x - side * 22, y + 10, scale, side * 8);
+  }
+  return s;
+}
+function bouquet(name, scale = 1.2){
+  let s = '';
+  [[66,70,-6],[98,170,10],[38,250,-14],[86,370,6],[52,470,-8]].forEach(([tx, ty, tilt], k) => {
+    const p0 = [70, 690], p1 = [tx + tilt*3, (690 + ty)/2], p2 = [tx, ty];
+    s += curve(p0, p1, p2);
+    const [lx, ly] = qpt(p0, p1, p2, 0.55);
+    s += leafV(lx, ly, tilt > 0 ? -40 : -140, 30, 8);
+    s += motif(name, tx, ty, scale * (1 - k * 0.06), tilt);
+  });
+  return s;
+}
+function scatterTile(list){
+  const pos = [[30,35,-15],[125,25,20],[78,95,8],[165,115,-25],[28,155,15],[118,172,-8]];
+  return pos.map(([x, y, r], i) => motif(list[i % list.length], x, y, 1.05, r)).join('');
+}
+const GP = [[0,12],[60,36],[120,12]];
+function garlandTile(list, { n = 1, hang = true, scale = 1, string = true } = {}){
+  let s = string ? '<path class="st" d="M0 12Q60 36 120 12"/>' : '';
+  for (let k = 0; k < n; k++) {
+    const t = (k + 0.5) / n, [x, y] = qpt(GP[0], GP[1], GP[2], t), m = list[k % list.length];
+    s += hang ? `<path class="ln" d="M${f1(x)} ${f1(y)}v5"/>` + motif(m, x, y + 17, scale, 0) : motif(m, x, y, scale, 0);
+  }
+  return s;
+}
+function leafGarland(withFruit){
+  let s = '<path class="st" d="M0 12Q60 36 120 12"/>';
+  for (let k = 0; k < 6; k++) {
+    const t = (k + 0.5) / 6, [x, y] = qpt(GP[0], GP[1], GP[2], t), up = k % 2;
+    s += leaf(x, y, up ? -150 : 30, 20, 6);
+    if (withFruit && k % 3 === 1) s += `<ellipse class="fr" cx="${f1(x)}" cy="${f1(y + 9)}" rx="4" ry="5.5"/>`;
+  }
+  return s;
+}
+
+/* ---- כל העיטורים: side = בצדדים, bg = דוגמה ברקע, garland = זר למעלה ולמטה ---- */
 const DECORS = {
-  none: { name: 'ללא עיטור', svg: () => '' },
-  olive: { name: 'ענפי זית', svg: () => {
+  none: { t: 'none' },
+  olive: { t: 'side', svg: () => {
     let s = stem(16, 120, 0);
     for (let y = 660, i = 0; y > 40; y -= 34, i++) {
       const x = vx(y, 16, 120, 0), side = i % 2 ? 1 : -1;
@@ -359,7 +560,7 @@ const DECORS = {
     }
     return s;
   }},
-  lavender: { name: 'פרחי לבנדר', svg: () => {
+  lavender: { t: 'side', svg: () => {
     let s = '';
     [[70,40,0],[48,120,-10],[94,150,10],[32,230,-16],[110,260,16]].forEach(([tx, ty, tilt]) => {
       const p0 = [70 + tilt*.4, 690], p1 = [tx + tilt*1.5, (690 + ty)/2], p2 = [tx, ty];
@@ -373,7 +574,7 @@ const DECORS = {
     });
     return s;
   }},
-  citrus: { name: 'פירות הדר', svg: () => {
+  citrus: { t: 'side', svg: () => {
     let s = stem(20, 140, 1);
     for (let y = 650, i = 0; y > 60; y -= 40, i++) {
       const x = vx(y, 20, 140, 1), side = i % 2 ? 1 : -1;
@@ -382,7 +583,7 @@ const DECORS = {
     }
     return s + slice(70, 40, 16);
   }},
-  herbs: { name: 'עשבי תיבול', svg: () => {
+  herbs: { t: 'side', svg: () => {
     let s = '';
     [[56,60,-8],[90,140,10],[40,230,-14]].forEach(([tx, ty, tilt]) => {
       const p0 = [70, 690], p1 = [tx + tilt*2, (690 + ty)/2], p2 = [tx, ty];
@@ -395,7 +596,7 @@ const DECORS = {
     s += leafV(70, 620, -125, 50, 17) + leafV(70, 620, -55, 50, 17) + leafV(70, 585, -100, 40, 14) + leafV(70, 585, -80, 40, 14);
     return s;
   }},
-  wildflowers: { name: 'פרחי בר', svg: () => {
+  wildflowers: { t: 'side', svg: () => {
     let s = '';
     [[66,70,14,-6],[98,170,11,10],[38,250,12,-14],[86,370,9,6],[52,470,8,-8]].forEach(([tx, ty, r, tilt]) => {
       const p0 = [70, 690], p1 = [tx + tilt*3, (690 + ty)/2], p2 = [tx, ty];
@@ -406,31 +607,18 @@ const DECORS = {
     });
     return s;
   }},
-  baking: { name: 'מאפים וכלים', svg: () => {
+  baking: { t: 'side', svg: () => {
     let s = '';
-    // מטרפה
     s += `<path class="ln" d="M70 150V112"/><path class="ln" d="M70 112C52 92 54 50 70 40C86 50 88 92 70 112Z"/><path class="ln" d="M70 112C62 92 63 56 70 40C77 56 78 92 70 112Z"/><rect class="lf" x="66" y="140" width="8" height="26" rx="4"/>`;
-    // מאפין
     s += `<path class="fr" d="M44 262Q46 226 70 224Q94 226 96 262Z"/><path class="lf" d="M48 262H92L86 296H54Z"/><path class="ln" d="M58 264L61 294M70 264V294M82 264L79 294"/><circle class="fr" cx="70" cy="218" r="5"/>`;
-    // מערוך
     s += `<g transform="rotate(-30 70 380)"><rect class="lf" x="36" y="370" width="68" height="20" rx="10"/><path class="ln" d="M36 380H20M104 380H120"/><circle class="ln" cx="16" cy="380" r="4"/><circle class="ln" cx="124" cy="380" r="4"/></g>`;
-    // כף ומזלג
     s += `<ellipse class="lf" cx="56" cy="478" rx="10" ry="15"/><path class="ln" d="M56 493V560"/><path class="ln" d="M80 462V488Q80 496 88 496Q96 496 96 488V462M88 462V490M88 496V560"/>`;
-    // שיבולת
     s += grainStalk([70, 690], [64, 640], [72, 590], 6);
-    // נקודות קישוט
     [200, 330, 440, 580].forEach(y => s += `<circle class="fr" cx="70" cy="${y}" r="2.5"/>`);
     return s;
   }},
-  wheat: { name: 'שיבולים', svg: () => {
-    let s = '';
-    s += grainStalk([70, 690], [40, 380], [62, 50], 9);
-    s += grainStalk([74, 690], [110, 420], [96, 140], 8);
-    s += grainStalk([66, 690], [26, 470], [34, 230], 7);
-    s += leaf(70, 600, -70, 90, 6) + leaf(70, 560, -110, 80, 6);
-    return s;
-  }},
-  cherries: { name: 'דובדבנים', svg: () => {
+  wheat: { t: 'side', svg: () => grainStalk([70, 690], [40, 380], [62, 50], 9) + grainStalk([74, 690], [110, 420], [96, 140], 8) + grainStalk([66, 690], [26, 470], [34, 230], 7) + leaf(70, 600, -70, 90, 6) + leaf(70, 560, -110, 80, 6) },
+  cherries: { t: 'side', svg: () => {
     let s = stem(14, 100, 2);
     for (let y = 640, i = 0; y > 50; y -= 46, i++) {
       const x = vx(y, 14, 100, 2), side = i % 2 ? 1 : -1;
@@ -442,29 +630,68 @@ const DECORS = {
     }
     return s;
   }},
-  mint: { name: 'נענע ותה', svg: () => {
+  mint: { t: 'side', svg: () => {
     let s = stem(12, 90, 0.5, 560, 30);
-    for (let y = 530, i = 0; y > 50; y -= 42, i++) {
-      const x = vx(y, 12, 90, 0.5);
-      s += leafV(x, y, -28, 36, 13) + leafV(x, y, -152, 36, 13);
-    }
+    for (let y = 530; y > 50; y -= 42) { const x = vx(y, 12, 90, 0.5); s += leafV(x, y, -28, 36, 13) + leafV(x, y, -152, 36, 13); }
     s += `<path class="lf" d="M38 600H102Q100 650 70 654Q40 650 38 600Z"/><path class="ln" d="M101 610Q120 612 116 630Q112 642 98 640"/><ellipse class="ln" cx="70" cy="662" rx="44" ry="6"/>`;
     s += `<path class="ln" d="M58 590Q52 578 58 568Q64 558 58 548M74 590Q68 578 74 568Q80 558 74 548"/>`;
     return s;
-  }}
+  }},
+  /* --- חדשים: בצדדים --- */
+  roses:        { t: 'side', svg: () => vine('rose', { every: 2, scale: 1.2 }) },
+  tulips:       { t: 'side', svg: () => bouquet('tulip', 1.4) },
+  sunflowers:   { t: 'side', svg: () => bouquet('sunflower', 1.3) },
+  anemones:     { t: 'side', svg: () => bouquet('poppy', 1.4) },
+  strawberries: { t: 'side', svg: () => vine('strawberry', { every: 2, scale: 1.1 }) },
+  grapes:       { t: 'side', svg: () => vine('grapes', { every: 2, scale: 1.15 }) },
+  pomegranates: { t: 'side', svg: () => vine('pomegranate', { every: 3, scale: 1.2 }) },
+  hearts:       { t: 'side', svg: () => vine(['heart','dot','heart','sparkle'], { every: 1, scale: 1, leaves: false, step: 34 }) },
+  stars:        { t: 'side', svg: () => vine(['star','sparkle','dot','sparkle'], { every: 1, scale: 1, leaves: false, step: 34 }) },
+  chili:        { t: 'side', svg: () => vine('chili', { every: 2, scale: 1.2 }) },
+  /* --- חדשים: דוגמה ברקע --- */
+  bg_hearts:   { t: 'bg', tile: ['heart','dot','sparkle','heart','dot','heart'] },
+  bg_veggies:  { t: 'bg', tile: ['tomato','carrot','garlic','chili','mushroom','leaf'] },
+  bg_fruit:    { t: 'bg', tile: ['apple','pear','lemon','cherry','strawberry','grapes'] },
+  bg_baking:   { t: 'bg', tile: ['croissant','cookie','cupcake','bread','egg','whisk'] },
+  bg_utensils: { t: 'bg', tile: ['spoon','fork','whisk','pin','fork','spoon'] },
+  bg_coffee:   { t: 'bg', tile: ['cup','teapot','bean','cookie','bean','cup'] },
+  bg_confetti: { t: 'bg', tile: ['dot','star','squiggle','sparkle','heart','squiggle'] },
+  bg_citrus:   { t: 'bg', tile: ['slice','lemon','leaf','slice','lemon','leaf'] },
+  bg_leaves:   { t: 'bg', tile: ['leaf','olive','leaf','leaf','olive','leaf'] },
+  bg_flowers:  { t: 'bg', tile: ['daisy','flower5','tulip','poppy','dot','flower5'] },
+  /* --- חדשים: זר למעלה ולמטה --- */
+  g_bunting:  { t: 'garland', tile: () => garlandTile(['flag'], { n: 4, hang: false, scale: 0.75 }) },
+  g_leaves:   { t: 'garland', tile: () => leafGarland(false) },
+  g_olive:    { t: 'garland', tile: () => leafGarland(true) },
+  g_flowers:  { t: 'garland', tile: () => garlandTile(['daisy','poppy','rose'], { n: 3, hang: false, scale: 0.9 }) },
+  g_fruit:    { t: 'garland', tile: () => garlandTile(['lemon','cherry','apple'], { n: 3, scale: 0.8 }) },
+  g_lights:   { t: 'garland', tile: () => garlandTile(['bulb'], { n: 3, hang: false, scale: 0.9 }) },
+  g_hearts:   { t: 'garland', tile: () => garlandTile(['heart'], { n: 3, scale: 0.85 }) },
+  g_holiday:  { t: 'garland', tile: () => garlandTile(['apple','honey','pomegranate'], { n: 3, scale: 0.8 }) },
+  g_lace:     { t: 'garland', tile: () => '<path class="st" d="M0 8H120"/><path class="lf" d="M0 8Q15 34 30 8Q45 34 60 8Q75 34 90 8Q105 34 120 8Z"/><circle class="dk" cx="15" cy="20" r="2"/><circle class="dk" cx="45" cy="20" r="2"/><circle class="dk" cx="75" cy="20" r="2"/><circle class="dk" cx="105" cy="20" r="2"/><circle class="fr" cx="30" cy="34" r="3"/><circle class="fr" cx="90" cy="34" r="3"/>' },
+  g_waves:    { t: 'garland', tile: () => '<path class="st" d="M0 18Q30 4 60 18T120 18"/><path class="ln" d="M0 30Q30 16 60 30T120 30"/><circle class="fr" cx="30" cy="40" r="3"/><circle class="fr" cx="90" cy="40" r="3"/>' }
 };
 function applyDecor(id){
   const d = DECORS[id] || DECORS.none;
-  const svg = d.svg();
-  const html = svg ? `<svg viewBox="0 0 140 700" preserveAspectRatio="xMidYMax meet" focusable="false">${svg}</svg>` : '';
-  $('#decorL').innerHTML = html; $('#decorR').innerHTML = html;
+  ['#decorL','#decorR','#decorBg','#garTop','#garBot'].forEach(q => { const el = $(q); if (el) el.innerHTML = ''; });
+  if (d.t === 'side') {
+    const html = `<svg viewBox="0 0 140 700" preserveAspectRatio="xMidYMid meet" focusable="false">${d.svg()}</svg>`;
+    $('#decorL').innerHTML = html; $('#decorR').innerHTML = html;
+  } else if (d.t === 'bg') {
+    $('#decorBg').innerHTML = `<svg class="decor-bg" focusable="false"><defs><pattern id="mfPat" width="200" height="200" patternUnits="userSpaceOnUse">${scatterTile(d.tile)}</pattern></defs><rect width="100%" height="100%" fill="url(#mfPat)"/></svg>`;
+  } else if (d.t === 'garland') {
+    const tile = d.tile();
+    ['Top','Bot'].forEach(k => $('#gar' + k).innerHTML = `<svg focusable="false"><defs><pattern id="mfG${k}" width="120" height="64" patternUnits="userSpaceOnUse">${tile}</pattern></defs><rect width="100%" height="64" fill="url(#mfG${k})"/></svg>`);
+  }
 }
 function applyTheme(id){
   if (!MF_FONTS[id]) id = 'notebook';
   document.documentElement.dataset.theme = id;
   mfLoadFonts(id);
 }
-function applyLook(theme, decor){ applyTheme(theme); applyDecor(decor); }
+const TIPS_STYLES = ['note','stripe','bubble','quote','paper','ribbon','soft','tag','chalk','elegant'];
+function applyTips(id){ document.documentElement.dataset.tips = TIPS_STYLES.includes(id) ? id : 'note'; }
+function applyLook(theme, decor, tips){ applyTheme(theme); applyDecor(decor); applyTips(tips); }
 
 /* ================= כמויות ================= */
 const FR = {'½':.5,'⅓':1/3,'⅔':2/3,'¼':.25,'¾':.75,'⅛':.125};
@@ -587,7 +814,7 @@ function renderDetail(){
             <ol class="steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
           </div>
         </div>
-        ${tips ? `<div class="tips"><h3>${esc(t('tips'))}</h3><p>${esc(tips)}</p></div>` : ''}
+        ${tips ? `<aside class="tips" aria-label="הטיפים של אמא"><span class="ti" aria-hidden="true">💡</span><div><h3>${esc(t('tips'))}</h3><p>${esc(tips)}</p></div></aside>` : ''}
       </div>
     </article>`;
   $('#back').onclick = () => { location.hash = ''; };
@@ -765,6 +992,7 @@ const LEGAL = {
     <p>אנחנו רוצים שכל אחד ואחת יוכלו ליהנות מהמתכונים של אמא, ולכן השקענו בהנגשת האתר. האתר הוא אתר משפחתי פרטי ללא מטרות רווח, ונבנה מתוך כוונה לעמוד ככל הניתן בהנחיות הנגישות הבינלאומיות WCAG 2.1 ברמה AA.</p>
     <h3>מה הותאם באתר</h3>
     <ul>
+      <li><b>תפריט נגישות (כפתור ♿ בפינת המסך):</b> הגדלה והקטנה של הטקסט, ניגודיות גבוהה, רקע כהה, גווני אפור, הדגשת קישורים, גופן קריא, ריווח טקסט, עצירת אנימציות ועיטורים, וסמן עכבר גדול. ההגדרות נשמרות בדפדפן לביקור הבא.</li>
       <li><b>ניווט מקלדת:</b> אפשר לעבור בין כל הקישורים, הכפתורים והשדות בעזרת מקש Tab, ולהפעיל אותם ב-Enter או ברווח. גם סימון המצרכים ברשימה עובד מהמקלדת.</li>
       <li><b>קישור "דילוג לתוכן"</b> בתחילת העמוד, שמופיע בלחיצה הראשונה על Tab.</li>
       <li><b>סימון מיקום ברור</b> (מסגרת בולטת) סביב האלמנט שנמצא בפוקוס.</li>
@@ -802,7 +1030,40 @@ function closeModal(){ const d = $('#modal'); if (d.close) d.close(); else d.rem
 $('#modal').addEventListener('close', () => { if (lastFocus) lastFocus.focus(); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 $('#mClose').onclick = closeModal;
-document.querySelectorAll('[data-modal]').forEach(b => b.onclick = () => openModal(b.dataset.modal));
+document.querySelectorAll('[data-modal]').forEach(b => b.onclick = () => { if (b.closest('#a11yPanel')) { $('#a11yPanel').classList.add('hidden'); $('#a11yBtn').setAttribute('aria-expanded', 'false'); } openModal(b.dataset.modal); });
+
+
+/* ================= תפריט נגישות ================= */
+const A11Y_KEY = 'momfood_a11y';
+let a11y = { fs: 0, flags: [] };
+try { a11y = Object.assign(a11y, JSON.parse(store.get(A11Y_KEY) || '{}')); } catch(e) {}
+function applyA11y(){
+  const html = document.documentElement;
+  ['contrast','dark','gray','links','font','spacing','still','cursor'].forEach(f => html.classList.toggle('a-' + f, a11y.flags.includes(f)));
+  html.style.zoom = a11y.fs ? 1 + a11y.fs * 0.1 : '';
+  $('#fsVal').textContent = Math.round((1 + a11y.fs * 0.1) * 100) + '%';
+  document.querySelectorAll('[data-a11y]').forEach(b => b.setAttribute('aria-pressed', a11y.flags.includes(b.dataset.a11y)));
+  store.set(A11Y_KEY, JSON.stringify(a11y));
+}
+function toggleA11yPanel(open){
+  const p = $('#a11yPanel'), b = $('#a11yBtn');
+  open = open ?? p.classList.contains('hidden');
+  p.classList.toggle('hidden', !open); b.setAttribute('aria-expanded', open);
+  if (open) p.querySelector('button').focus(); else b.focus();
+}
+$('#a11yBtn').onclick = () => toggleA11yPanel();
+$('#a11yClose').onclick = () => toggleA11yPanel(false);
+$('#a11yPanel').addEventListener('keydown', e => { if (e.key === 'Escape') toggleA11yPanel(false); });
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { a11y.fs = Math.max(-1, Math.min(5, a11y.fs + +b.dataset.fs)); applyA11y(); });
+document.querySelectorAll('[data-a11y]').forEach(b => b.onclick = () => {
+  const f = b.dataset.a11y;
+  a11y.flags = a11y.flags.includes(f) ? a11y.flags.filter(x => x !== f) : [...a11y.flags, f];
+  if (f === 'contrast' && a11y.flags.includes('contrast')) a11y.flags = a11y.flags.filter(x => x !== 'dark');
+  if (f === 'dark' && a11y.flags.includes('dark')) a11y.flags = a11y.flags.filter(x => x !== 'contrast');
+  applyA11y();
+});
+$('#a11yReset').onclick = () => { a11y = { fs: 0, flags: [] }; applyA11y(); };
+applyA11y();
 
 /* ================= ניווט ================= */
 function route(){
@@ -830,8 +1091,8 @@ async function loadSettings(){
   const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
   if (error || !data) { if (error) console.error(error); return; }
   settings = data;
-  applyLook(data.theme, data.decor);
-  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor }));
+  applyLook(data.theme, data.decor, data.tips_style);
+  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor, tips: data.tips_style }));
 }
 async function load(){
   const [c, r] = await Promise.all([
@@ -851,10 +1112,10 @@ async function load(){
 /* מצב תצוגה מקדימה (נפתח מתוך דף הניהול) */
 if (PREVIEW) {
   settings.contact_email = QS.get('contact') || '';
-  applyLook(QS.get('theme') || 'notebook', QS.get('decor') || 'none');
+  applyLook(QS.get('theme') || 'notebook', QS.get('decor') || 'none', QS.get('tips') || 'note');
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'momfood-look') return;
-    applyLook(e.data.theme, e.data.decor);
+    applyLook(e.data.theme, e.data.decor, e.data.tips);
     if (typeof e.data.contact === 'string') settings.contact_email = e.data.contact;
   });
 } else {
