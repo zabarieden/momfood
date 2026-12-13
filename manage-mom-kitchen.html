@@ -484,4 +484,197 @@ async function catAction(a, card, btn){
       const p = { id, emoji: card.querySelector('.e').value.trim(), sort_order: card.querySelector('.o').value };
       card.querySelectorAll('[data-f]').forEach(i => p[i.dataset.f] = i.value.trim());
       if (!p.name_he) { toast('צריך לכתוב שם לקטגוריה', true); btn.disabled = false; return; }
-      await rpc('admin_save_category', { p }); toast(id ? 'הקטגוריה
+      await rpc('admin_save_category', { p }); toast(id ? 'הקטגוריה עודכנה ✓' : 'הקטגוריה נוספה ✓');
+    }
+    if (a === 'del') {
+      const c = cats.find(x => x.id === id);
+      if (!confirm(`למחוק את הקטגוריה "${catLabel(c)}"?\nהמתכונים שבה לא יימחקו, רק יישארו בלי קטגוריה.`)) { btn.disabled = false; return; }
+      await rpc('admin_delete_category', { p_id: id }); toast('הקטגוריה נמחקה');
+    }
+    await loadAll();
+  } catch (e) { fail(e); btn.disabled = false; }
+}
+
+/* ---------- reviews (admin) ---------- */
+let revs = [], replyOpen = null;
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const fmtDate = s => new Date(s).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function loadReviewsAdmin(){
+  try { revs = await rpc('admin_list_reviews', {}) || []; renderReviewsAdmin(); }
+  catch (e) { $('#revlist').innerHTML = '<div class="center">לא הצלחנו לטעון ביקורות</div>'; fail(e); }
+}
+function revItem(r){
+  return `<div class="rv ${r.is_hidden ? 'off' : ''}">
+    <div class="meta"><span class="who">${esc(r.author_name)}</span> ${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''} ${r.rating ? `<span class="stars">${starsTxt(r.rating)}</span>` : ''} · ${fmtDate(r.created_at)}${r.likes ? ` · ${r.likes} תגובות אימוג׳י` : ''}${r.is_hidden ? ' · <span class="badge">מוסתר</span>' : ''}</div>
+    <div class="body">${esc(r.body)}</div>
+    <div class="row" style="justify-content:flex-end">
+      ${r.parent_id ? '' : `<button class="btn small" data-ra="reply" data-id="${r.id}">↩ תשובה</button>`}
+      <button class="btn small" data-ra="hide" data-id="${r.id}">${r.is_hidden ? '👁 הצגה' : '🙈 הסתרה'}</button>
+      <button class="btn small danger" data-ra="del" data-id="${r.id}">🗑</button>
+    </div>
+  </div>`;
+}
+function renderReviewsAdmin(){
+  const el = $('#revlist');
+  const tops = revs.filter(r => !r.parent_id);
+  if (!tops.length) { el.innerHTML = '<div class="center">עוד אין ביקורות באתר 🙂</div>'; return; }
+  el.innerHTML = tops.map(r => `<div class="rv ${r.is_hidden ? 'off' : ''}">
+      <div class="meta">📖 <b>${esc(r.recipe_title || '')}</b></div>
+      ${revItem(r).replace(/^<div class="rv[^"]*">/, '<div>')}
+      <div class="reps">
+        ${revs.filter(x => x.parent_id === r.id).reverse().map(revItem).join('')}
+        ${replyOpen === r.id ? `<div class="rf">
+          <label style="margin:0">התשובה שלך <button type="button" class="emo-btn" data-emo="reply_${r.id}">😊 אימוג׳י</button></label>
+          <textarea id="reply_${r.id}" rows="3" style="min-height:70px" maxlength="1000"></textarea>
+          <div class="row"><button class="btn primary small" data-ra="send" data-id="${r.id}">שליחת תשובה</button><button class="btn small" data-ra="cancel">ביטול</button></div>
+        </div>` : ''}
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => reviewAction(b.dataset.ra, +b.dataset.id, b));
+}
+async function reviewAction(a, id, btn){
+  const r = revs.find(x => x.id === id);
+  if (a === 'reply') { replyOpen = replyOpen === id ? null : id; renderReviewsAdmin(); const t = $('#reply_' + id); if (t) t.focus(); return; }
+  if (a === 'cancel') { replyOpen = null; renderReviewsAdmin(); return; }
+  btn.disabled = true;
+  try {
+    if (a === 'send') {
+      const body = $('#reply_' + id).value.trim();
+      if (!body) { toast('התשובה ריקה', true); btn.disabled = false; return; }
+      await rpc('admin_reply', { p_parent_id: id, p_body: body }); replyOpen = null; toast('התשובה פורסמה ✓');
+    }
+    if (a === 'hide') { await rpc('admin_set_review_hidden', { p_id: id, p_hidden: !r.is_hidden }); toast(r.is_hidden ? 'מוצג שוב באתר' : 'הוסתר מהאתר'); }
+    if (a === 'del') {
+      if (!confirm(r.parent_id ? 'למחוק את התגובה?' : 'למחוק את הביקורת וכל התגובות שלה?')) { btn.disabled = false; return; }
+      await rpc('admin_delete_review', { p_id: id }); toast('נמחק');
+    }
+    await loadReviewsAdmin();
+  } catch (e) { fail(e); btn.disabled = false; }
+}
+
+/* ---------- design (themes & decor) ---------- */
+const THEMES = [
+  ['notebook','מחברת מתכונים קלאסית','#fbf6ee','#b04a26','#e3a03a','#3b2a20'],
+  ['rustic','מטבח כפרי חם','#f3ead9','#8b4a24','#c08a3e','#35261a'],
+  ['pastel','פסטל ורוד-אפרסק','#fff3ef','#b8465f','#f2a983','#4a2f3f'],
+  ['sage','ירוק מרווה טבעי','#f1f4ec','#4f6e41','#a7b98a','#2b3628'],
+  ['med','ים-תיכוני כחול-לבן','#f3f7fb','#1d5aa0','#e0a93b','#1b2942'],
+  ['vanilla','וניל וזהב עדין','#fdf9f0','#856521','#d8bf7a','#3b3322'],
+  ['night','לילה אלגנטי','#1c1a21','#e0bb72','#9c8ee0','#f2ede5'],
+  ['lemonade','לימונדה וקיץ','#fffbe8','#2f7d50','#f2c230','#2d351d'],
+  ['terracotta','טרקוטה חמה','#f6ece4','#a8492a','#d98c5f','#3a241e'],
+  ['minimal','מינימליסטי נקי','#ffffff','#1c1c1c','#9a9a9a','#5e5e5e']
+];
+const DECOR_LIST = [
+  ['none','ללא עיטור','⬜'],['olive','ענפי זית','🫒'],['lavender','פרחי לבנדר','💜'],['citrus','פירות הדר','🍋'],['herbs','עשבי תיבול','🌿'],
+  ['wildflowers','פרחי בר','🌼'],['baking','מאפים וכלים','🥐'],['wheat','שיבולים','🌾'],['cherries','דובדבנים','🍒'],['mint','נענע ותה','🍃']
+];
+let look = { theme: 'notebook', decor: 'none', contact_email: '' }, savedLook = null, pvMode = 'desktop', designReady = false;
+
+async function openDesign(){
+  if (!designReady) {
+    const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    if (error) { fail(error); return; }
+    if (data) look = { theme: data.theme, decor: data.decor, contact_email: data.contact_email || '' };
+    savedLook = { ...look };
+    $('#contactEmail').value = look.contact_email;
+    designReady = true;
+    const pr = new URLSearchParams({ preview: '1', theme: look.theme, decor: look.decor, contact: look.contact_email });
+    $('#pvFrame').src = 'index.html?' + pr.toString();
+  }
+  renderDesign(); sizePreview();
+}
+function renderDesign(){
+  $('#themeGrid').innerHTML = THEMES.map(([id, name, bg, a1, a2, ink]) => `<button type="button" class="tcard" data-theme="${id}" aria-pressed="${look.theme === id}">
+      <span class="sw" style="background:${bg}"><i style="background:${a1}"></i><i style="background:${a2}"></i><i style="background:${ink}"></i></span>
+      <span class="nm">${name}</span></button>`).join('');
+  $('#decorGrid').innerHTML = DECOR_LIST.map(([id, name, ic]) => `<button type="button" class="dcard" data-decor="${id}" aria-pressed="${look.decor === id}"><span>${ic}</span>${name}</button>`).join('');
+  $('#themeGrid').querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { look.theme = b.dataset.theme; changed(); });
+  $('#decorGrid').querySelectorAll('[data-decor]').forEach(b => b.onclick = () => { look.decor = b.dataset.decor; changed(); });
+  const dirty = savedLook && (look.theme !== savedLook.theme || look.decor !== savedLook.decor || look.contact_email !== savedLook.contact_email);
+  $('#dirty').classList.toggle('hidden', !dirty);
+}
+function pushPreview(){
+  const w = $('#pvFrame').contentWindow;
+  if (w) w.postMessage({ type: 'momfood-look', theme: look.theme, decor: look.decor, contact: look.contact_email }, location.origin);
+}
+function changed(){ renderDesign(); pushPreview(); }
+$('#contactEmail').oninput = e => { look.contact_email = e.target.value.trim(); changed(); };
+$('#pvFrame').addEventListener('load', pushPreview);
+function sizePreview(){
+  const wrap = $('#pvWrap'), fr = $('#pvFrame');
+  const W = pvMode === 'desktop' ? 1280 : 390, H = pvMode === 'desktop' ? 820 : 760;
+  const avail = wrap.parentElement.clientWidth - 4;
+  const maxW = pvMode === 'desktop' ? avail : Math.min(avail, 330);
+  const sc = Math.min(1, maxW / W);
+  fr.style.width = W + 'px'; fr.style.height = H + 'px'; fr.style.transform = `scale(${sc})`;
+  wrap.style.width = Math.round(W * sc) + 4 + 'px'; wrap.style.height = Math.round(H * sc) + 4 + 'px';
+}
+document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => {
+  pvMode = b.dataset.pv;
+  document.querySelectorAll('[data-pv]').forEach(x => x.classList.toggle('on', x === b));
+  sizePreview();
+});
+window.addEventListener('resize', () => { if (!$('#designView').classList.contains('hidden')) sizePreview(); });
+$('#saveDesign').onclick = async () => {
+  const email = look.contact_email;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('כתובת הדוא״ל לא נראית תקינה', true); return; }
+  const btn = $('#saveDesign'); btn.disabled = true; btn.textContent = '⏳ שומר...';
+  try {
+    await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_contact: email });
+    savedLook = { ...look }; renderDesign(); toast('העיצוב נשמר – כל הגולשים רואים אותו עכשיו ✓');
+  } catch (e) { fail(e); }
+  finally { btn.disabled = false; btn.textContent = '💾 שמירת העיצוב לאתר'; }
+};
+
+/* ---------- emoji picker ---------- */
+const EMOJI = {
+  'אוכל': '🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🥗🥘🫕🍝🍜🍲🍛🍣🍱🥟🍤🍙🍚🍘🍥🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛☕🍵🧃🥤🧋🍷🥂🍾🧂🥄🍴🍽️🔪🫙🧊',
+  'פרצופים': '😀😃😄😁😆😅🤣😂🙂😉😊😇🥰😍🤩😘😗😚😋😛😜🤪😝🤗🤭🤫🤔🤨😐😑😶😏😒🙄😬😌😔😪🤤😴😷🤒🤢🤮🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠',
+  'לבבות': '❤️🧡💛💚💙💜🤎🖤🤍💔❣️💕💞💓💗💖💘💝💟❤️‍🔥❤️‍🩹💌💋😻🫶🥰😍😘',
+  'ידיים וגוף': '👍👎👌🤌🤏✌️🤞🤟🤘🤙👈👉👆👇☝️✋🤚🖐️👋🤝🙏👏🙌👐🤲✍️💪👂👃👀👅👄🧠👶👧🧒👦👩🧑👨👵🧓👴👩‍🍳👨‍🍳🧑‍🍳🤰🤱👪',
+  'טבע וחיות': '🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐤🦆🐝🦋🐞🐢🐟🐠🦐🦑🐙🦀🌸🌺🌻🌹🌷🌼🌱🌿☘️🍀🍃🍂🍁🌵🌴🌳🍄🌾💐🌞🌙⭐🌟✨⚡🔥🌈☀️⛅☁️🌧️❄️☃️💧🌊',
+  'חגים ומסיבות': '🎉🎊🎈🎁🎂🕯️🍾🥂✡️🕎🍷🍯🍎🎀🎆🎇🏆🥇🎵🎶📸💐🌙⭐',
+  'סמלים': '✅✔️❌⚠️❗❓💡⏰⏱️⌛🔥💯🆕⭐🌟✨💫➡️⬅️⬆️⬇️↩️🔄➕➖✖️🟢🟡🔴🟠🔵🟣📌📍📝📖🛒🏠🌡️🍽️'
+};
+const seg = str => (typeof Intl !== 'undefined' && Intl.Segmenter)
+  ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(str)].map(x => x.segment).filter(x => x.trim())
+  : Array.from(str).filter(x => x.trim() && !/[\u200d\ufe0f]/.test(x));
+let emoTarget = null, emoCat = 'אוכל';
+function renderEmoji(){
+  const p = $('#emojiPop');
+  p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${Object.keys(EMOJI).map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${seg(EMOJI[k])[0]} ${k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
+    <div class="emo-grid">${seg(EMOJI[emoCat]).map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
+  p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { emoCat = b.dataset.cat; renderEmoji(); });
+  p.querySelector('.emo-x').onclick = () => p.classList.add('hidden');
+  p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => insertEmoji(b.dataset.e));
+}
+function insertEmoji(e){
+  const t = emoTarget; if (!t) return;
+  const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? t.value.length;
+  t.setRangeText(e, a, b, 'end');
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest('.emo-btn');
+  const pop = $('#emojiPop');
+  if (btn) { ev.preventDefault(); emoTarget = document.getElementById(btn.dataset.emo); renderEmoji(); pop.classList.remove('hidden'); return; }
+  if (!pop.classList.contains('hidden') && !ev.composedPath().includes(pop)) pop.classList.add('hidden');
+});
+
+/* ---------- start ---------- */
+(async () => {
+  const gate = $('#gate');
+  if (!KEY) { gate.innerHTML = '🔒 הקישור חסר את מפתח הניהול.<br>פתחי את הקישור המלא ששלחו לך.'; return; }
+  try {
+    const ok = await rpc('admin_check', {});
+    if (!ok) { gate.innerHTML = '🔒 הקישור אינו תקין.'; return; }
+    store.set('momfood_admin_key', KEY);
+    buildPanes();
+    await loadAll();
+    gate.classList.add('hidden'); $('#app').classList.remove('hidden');
+  } catch (e) { console.error(e); gate.innerHTML = '⚠️ לא הצלחנו להתחבר. בדקי חיבור לאינטרנט ונסי שוב.<br><small>' + esc(e.message || '') + '</small>'; }
+})();
+</script>
+</body>
+</html>
