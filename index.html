@@ -1,34 +1,100 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-theme="notebook">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>המטבח של אמא</title>
-<meta name="description" content="ספר המתכונים של אמא">
+<meta name="description" content="ספר המתכונים של אמא – מתכונים משפחתיים באהבה">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* ערכת הנושא נטענת מיד (מהזיכרון של הדפדפן) כדי שלא יהיה "הבהוב" של עיצוב אחר */
+const MF_FONTS = {
+  notebook:'Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700',
+  rustic:'David+Libre:wght@400;700&family=Assistant:wght@400;600;700',
+  pastel:'Varela+Round',
+  sage:'Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;600;800',
+  med:'Suez+One&family=Rubik:wght@400;600;700',
+  vanilla:'Bellefair&family=Assistant:wght@400;600;700',
+  night:'Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;600;800',
+  lemonade:'Amatic+SC:wght@400;700&family=Rubik:wght@400;600;700',
+  terracotta:'Suez+One&family=Assistant:wght@400;600;700',
+  minimal:'Heebo:wght@400;600;800'
+};
+function mfLoadFonts(theme){
+  const id = 'mf-fonts', href = 'https://fonts.googleapis.com/css2?family=' + (MF_FONTS[theme] || MF_FONTS.notebook) + '&display=swap';
+  let l = document.getElementById(id);
+  if (!l) { l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; document.head.appendChild(l); }
+  if (l.href !== href) l.href = href;
+}
+(function(){
+  const qs = new URLSearchParams(location.search);
+  let look = {};
+  try { look = JSON.parse(localStorage.getItem('momfood_look') || '{}'); } catch(e) {}
+  const theme = qs.get('theme') || look.theme || 'notebook';
+  document.documentElement.dataset.theme = MF_FONTS[theme] ? theme : 'notebook';
+  mfLoadFonts(document.documentElement.dataset.theme);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
-:root{
-  --paper:#fbf6ee; --card:#fffdf9; --ink:#3b2a20; --soft:#7a6656;
-  --accent:#c2562f; --accent2:#e8a33d; --line:#ead9c4; --green:#5b8a4a;
-  --shadow:0 6px 24px rgba(91,55,30,.10);
-}
+/* ================= ערכות נושא ================= */
+:root,[data-theme="notebook"]{--paper:#fbf6ee;--card:#fffdf9;--ink:#3b2a20;--soft:#6b5646;--accent:#b04a26;--on:#fff;--accent2:#e3a03a;--line:#ead9c4;--hf:'Frank Ruhl Libre',Georgia,serif;--bf:'Assistant',system-ui,sans-serif;--radius:18px;--shadow:0 6px 24px rgba(91,55,30,.10)}
+[data-theme="rustic"]{--paper:#f3ead9;--card:#fffaf0;--ink:#35261a;--soft:#66513c;--accent:#8b4a24;--on:#fff;--accent2:#c08a3e;--line:#dccbb0;--hf:'David Libre',Georgia,serif;--bf:'Assistant',system-ui,sans-serif;--radius:10px;--shadow:0 4px 16px rgba(70,45,20,.14)}
+[data-theme="pastel"]{--paper:#fff3ef;--card:#fff;--ink:#4a2f3f;--soft:#7a5a69;--accent:#b8465f;--on:#fff;--accent2:#f2a983;--line:#f6d6d2;--hf:'Varela Round',system-ui,sans-serif;--bf:'Varela Round',system-ui,sans-serif;--radius:26px;--shadow:0 8px 26px rgba(216,120,140,.14)}
+[data-theme="sage"]{--paper:#f1f4ec;--card:#fbfcf8;--ink:#2b3628;--soft:#566450;--accent:#4f6e41;--on:#fff;--accent2:#a7b98a;--line:#d6dfcc;--hf:'Frank Ruhl Libre',Georgia,serif;--bf:'Heebo',system-ui,sans-serif;--radius:16px;--shadow:0 6px 22px rgba(60,80,50,.10)}
+[data-theme="med"]{--paper:#f3f7fb;--card:#fff;--ink:#1b2942;--soft:#4b5b77;--accent:#1d5aa0;--on:#fff;--accent2:#e0a93b;--line:#d3e0ee;--hf:'Suez One',Georgia,serif;--bf:'Rubik',system-ui,sans-serif;--radius:14px;--shadow:0 6px 22px rgba(29,90,160,.10)}
+[data-theme="vanilla"]{--paper:#fdf9f0;--card:#fffefa;--ink:#3b3322;--soft:#6d6249;--accent:#856521;--on:#fff;--accent2:#d8bf7a;--line:#ece2c6;--hf:'Bellefair',Georgia,serif;--bf:'Assistant',system-ui,sans-serif;--radius:4px;--shadow:0 4px 20px rgba(133,101,33,.10)}
+[data-theme="night"]{--paper:#1c1a21;--card:#28252e;--ink:#f2ede5;--soft:#bdb4a8;--accent:#e0bb72;--on:#1c1a21;--accent2:#9c8ee0;--line:#3e3a46;--hf:'Frank Ruhl Libre',Georgia,serif;--bf:'Heebo',system-ui,sans-serif;--radius:16px;--shadow:0 8px 30px rgba(0,0,0,.45)}
+[data-theme="lemonade"]{--paper:#fffbe8;--card:#fff;--ink:#2d351d;--soft:#5c6446;--accent:#2f7d50;--on:#fff;--accent2:#f2c230;--line:#f0e6b4;--hf:'Amatic SC','Rubik',system-ui,sans-serif;--bf:'Rubik',system-ui,sans-serif;--radius:20px;--shadow:0 6px 22px rgba(190,160,20,.14)}
+[data-theme="terracotta"]{--paper:#f6ece4;--card:#fffaf6;--ink:#3a241e;--soft:#6e5047;--accent:#a8492a;--on:#fff;--accent2:#d98c5f;--line:#e9d2c4;--hf:'Suez One',Georgia,serif;--bf:'Assistant',system-ui,sans-serif;--radius:14px;--shadow:0 6px 22px rgba(168,73,42,.12)}
+[data-theme="minimal"]{--paper:#fff;--card:#fff;--ink:#1c1c1c;--soft:#5e5e5e;--accent:#1c1c1c;--on:#fff;--accent2:#9a9a9a;--line:#e4e4e4;--hf:'Heebo',system-ui,sans-serif;--bf:'Heebo',system-ui,sans-serif;--radius:8px;--shadow:none}
+
+/* רקעים עדינים לכל ערכה */
+[data-theme="notebook"] body{background-image:linear-gradient(transparent 27px,color-mix(in srgb,var(--line) 75%,transparent) 28px);background-size:100% 28px}
+[data-theme="rustic"] body{background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--line) 45%,transparent) 0 1px,transparent 1px 8px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--line) 45%,transparent) 0 1px,transparent 1px 8px)}
+[data-theme="pastel"] body{background-image:radial-gradient(color-mix(in srgb,var(--accent2) 28%,transparent) 2px,transparent 2.6px);background-size:26px 26px}
+[data-theme="sage"] body{background-image:radial-gradient(color-mix(in srgb,var(--accent) 12%,transparent) 1.2px,transparent 1.8px);background-size:20px 20px}
+[data-theme="med"] body{background-image:linear-gradient(color-mix(in srgb,var(--accent) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 6%,transparent) 1px,transparent 1px);background-size:34px 34px}
+[data-theme="vanilla"] body{background-image:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--accent2) 30%,transparent),transparent 55%)}
+[data-theme="night"] body{background-image:radial-gradient(color-mix(in srgb,var(--accent) 30%,transparent) 1px,transparent 1.6px),radial-gradient(color-mix(in srgb,var(--accent2) 25%,transparent) 1px,transparent 1.6px);background-size:46px 46px,73px 73px;background-position:0 0,20px 30px}
+[data-theme="lemonade"] body{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent2) 11%,transparent) 0 16px,transparent 16px 32px)}
+[data-theme="terracotta"] body{background-image:radial-gradient(color-mix(in srgb,var(--accent) 10%,transparent) 1.5px,transparent 2px);background-size:24px 24px}
+[data-theme="lemonade"] h1,[data-theme="lemonade"] h2,[data-theme="lemonade"] h3{font-weight:700;letter-spacing:.5px}
+[data-theme="lemonade"] .brand h1{font-size:34px}
+
+/* ================= בסיס ================= */
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:'Assistant',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:17px;line-height:1.6;
-  background-image:radial-gradient(rgba(194,86,47,.05) 1px,transparent 1px);background-size:22px 22px}
-h1,h2,h3{font-family:'Frank Ruhl Libre',Georgia,serif;margin:0;line-height:1.2}
-button{font:inherit;cursor:pointer}
+body{font-family:var(--bf);background-color:var(--paper);color:var(--ink);font-size:17px;line-height:1.65}
+h1,h2,h3{font-family:var(--hf);margin:0;line-height:1.2}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--accent)}
 img{max-width:100%;display:block}
-.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+[tabindex="-1"]:focus{outline:none}
+.skip{position:absolute;inset-inline-start:10px;top:-60px;background:var(--accent);color:var(--on);padding:8px 14px;border-radius:10px;z-index:100;text-decoration:none;font-weight:700}
+.skip:focus{top:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* עיטורים בצדדים */
+.decor{position:fixed;top:96px;bottom:16px;width:max(56px,min(150px,calc((100vw - 1120px) / 2)));pointer-events:none;z-index:0;opacity:.7}
+.decor-l{left:4px}
+.decor-r{right:4px;transform:scaleX(-1)}
+.decor svg{width:100%;height:100%}
+.decor .st{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+.decor .lf{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:var(--accent);stroke-width:1.2}
+.decor .fr{fill:color-mix(in srgb,var(--accent2) 60%,transparent);stroke:var(--accent);stroke-width:1.1}
+.decor .ln{fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:980px){.decor{display:none}}
 
 /* header */
 header{background:var(--card);border-bottom:3px double var(--line);position:sticky;top:0;z-index:20}
 .hbar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:200px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:200px;text-decoration:none;color:inherit}
 .brand .logo{font-size:34px}
 .brand h1{font-size:26px;color:var(--accent)}
 .brand small{display:block;color:var(--soft);font-size:14px}
@@ -38,18 +104,18 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .hero h2{font-size:clamp(28px,5vw,44px)}
 .hero p{color:var(--soft);margin:6px 0 20px}
 .search{max-width:520px;margin:0 auto;position:relative}
-.search input{width:100%;padding:14px 48px;border:2px solid var(--line);border-radius:40px;font:inherit;background:var(--card);outline:none}
+.search input{width:100%;padding:14px 48px;border:2px solid var(--line);border-radius:40px;font:inherit;background:var(--card);color:var(--ink);outline:none}
 .search input:focus{border-color:var(--accent2)}
 .search span{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:18px;font-size:18px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:22px 0 8px}
 .chip{border:1.5px solid var(--line);background:var(--card);padding:7px 16px;border-radius:30px;font-weight:600;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;padding:20px 0 60px}
-.card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s;border:1px solid var(--line);display:flex;flex-direction:column}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
-.thumb{aspect-ratio:4/3;background:linear-gradient(135deg,#f4e3cc,#f9efe2);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden}
+.thumb{aspect-ratio:4/3;overflow:hidden;position:relative}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .card .body{padding:14px 16px 16px}
 .card h3{font-size:21px;margin-bottom:4px}
@@ -57,125 +123,177 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .meta{display:flex;gap:12px;color:var(--soft);font-size:14px;margin-top:8px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--soft);padding:60px 0;grid-column:1/-1}
 
+/* תמונת ברירת מחדל */
+.ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;
+  background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent2) 22%,var(--card)),color-mix(in srgb,var(--accent) 8%,var(--card)) 70%)}
+.ph svg{width:62%;max-width:220px;height:auto}
+.ph .pl1{fill:var(--card);stroke:color-mix(in srgb,var(--accent) 45%,transparent);stroke-width:1.5}
+.ph .pl2{fill:none;stroke:color-mix(in srgb,var(--accent) 30%,transparent);stroke-width:1.2}
+.ph .pl3{fill:none;stroke:color-mix(in srgb,var(--accent) 50%,transparent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ph .emo{position:absolute;font-size:34px;line-height:1}
+.cover .ph{height:220px}
+.cover .ph .emo{font-size:48px}
+
 /* recipe page */
 #detail{padding:22px 0 0}
-#reviewsSec{padding-bottom:60px}
+#reviewsSec{padding-bottom:40px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .btn{border:1.5px solid var(--line);background:var(--card);padding:9px 18px;border-radius:30px;font-weight:700;color:var(--ink)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.sheet{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.sheet{background:var(--card);border-radius:calc(var(--radius) + 4px);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
 .sheet .cover{max-height:420px;overflow:hidden}
 .sheet .cover img{width:100%;height:100%;object-fit:cover}
 .sheet .inner{padding:26px clamp(18px,4vw,40px) 34px}
-.cat-tag{display:inline-block;background:#fbe9dc;color:var(--accent);padding:3px 12px;border-radius:20px;font-weight:700;font-size:14px;margin-bottom:8px}
+.cat-tag{display:inline-block;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);padding:3px 12px;border-radius:20px;font-weight:700;font-size:14px;margin-bottom:8px}
 .sheet h2{font-size:clamp(30px,5vw,42px)}
 .sheet .desc{color:var(--soft);font-size:18px;margin:8px 0 0}
 .facts{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 6px;align-items:center}
 .fact{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:600}
 .serv{display:flex;align-items:center;gap:8px}
-.serv button{width:34px;height:34px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;line-height:1;font-weight:700}
+.serv button{width:34px;height:34px;border-radius:50%;border:0;background:var(--accent);color:var(--on);font-size:20px;line-height:1;font-weight:700}
 .serv b{min-width:28px;text-align:center;font-size:20px}
 .cols{display:grid;grid-template-columns:minmax(260px,1fr) 1.5fr;gap:34px;margin-top:22px}
 @media(max-width:760px){.cols{grid-template-columns:1fr}}
 .sec-title{font-size:24px;border-bottom:2px dashed var(--line);padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.sec-title button{font-family:'Assistant';font-size:13px;border:0;background:none;color:var(--soft);text-decoration:underline}
+.sec-title button{font-family:var(--bf);font-size:13px;border:0;background:none;color:var(--soft);text-decoration:underline}
 .ing{list-style:none;margin:0;padding:0}
-.ing li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #f2e7d8;cursor:pointer;user-select:none}
+.ing li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
 .ing li.head{font-weight:700;color:var(--accent);cursor:default;border:0;padding-top:14px}
-.ing .box{flex:0 0 22px;height:22px;border:2px solid var(--accent2);border-radius:6px;margin-top:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
-.ing li.done .box{background:var(--green);border-color:var(--green)}
-.ing li.done .txt{text-decoration:line-through;color:#b3a393}
+.ing .box{flex:0 0 22px;height:22px;border:2px solid var(--accent2);border-radius:6px;margin-top:3px;display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px}
+.ing li[aria-checked="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.ing li[aria-checked="true"] .txt{text-decoration:line-through;opacity:.6}
 .qty{color:var(--accent)}
 .steps{counter-reset:s;list-style:none;margin:0;padding:0}
 .steps li{counter-increment:s;position:relative;padding:4px 0 16px;padding-inline-start:48px}
-.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-.tips{margin-top:30px;background:#fff6dc;border:2px dashed var(--accent2);border-radius:18px;padding:18px 22px;position:relative}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:700}
+.tips{margin-top:30px;background:color-mix(in srgb,var(--accent2) 16%,var(--card));border:2px dashed var(--accent2);border-radius:var(--radius);padding:18px 22px}
 .tips h3{font-size:22px;margin-bottom:6px}
 .tips p{margin:0;white-space:pre-line}
 
 /* reviews */
 .hint{color:var(--soft);font-size:13px}
-.reviews{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px clamp(16px,4vw,36px);box-shadow:var(--shadow)}
+.reviews{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--radius) + 4px);padding:22px clamp(16px,4vw,36px);box-shadow:var(--shadow)}
 .reviews h3.rt{font-size:26px;margin-bottom:4px}
 .avg{color:var(--soft);font-weight:600}
-.stars{color:#e8a33d;letter-spacing:1px}
-.rform{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0 18px;display:grid;gap:10px}
-.rform input,.rform textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;outline:none}
+.stars{color:var(--accent2);letter-spacing:1px}
+.rform{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:14px 0 18px;display:grid;gap:10px}
+.rform input,.rform textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--ink);outline:none}
 .rform textarea{min-height:80px;resize:vertical}
 .rform input:focus,.rform textarea:focus{border-color:var(--accent2)}
-.starpick button{border:0;background:none;font-size:28px;color:#d9c9b5;padding:0 2px;line-height:1}
-.starpick button.on{color:#e8a33d}
-.rev{border-top:1px solid #f2e7d8;padding:14px 0 6px}
+.starpick button{border:0;background:none;font-size:28px;color:var(--line);padding:0 2px;line-height:1}
+.starpick button.on{color:var(--accent2)}
+.rev{border-top:1px solid var(--line);padding:14px 0 6px}
 .rev .head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .rev .who{font-weight:700}
 .rev .when{color:var(--soft);font-size:13px}
 .rev .txt{margin:4px 0 8px;white-space:pre-line;word-break:break-word}
-.mom-badge{background:var(--accent);color:#fff;border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
+.mom-badge{background:var(--accent);color:var(--on);border-radius:10px;padding:0 8px;font-size:12px;font-weight:700}
 .reacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.react{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:2px 9px;font-size:15px}
-.react.on{background:#fff1e0;border-color:var(--accent2)}
+.react{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:2px 9px;font-size:15px}
+.react[aria-pressed="true"]{background:color-mix(in srgb,var(--accent2) 22%,var(--card));border-color:var(--accent2)}
 .react b{font-size:13px;margin-inline-start:3px;color:var(--soft)}
 .linkbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:2px 6px}
-.replies{margin-inline-start:22px;border-inline-start:3px solid #f2e7d8;padding-inline-start:14px}
+.replies{margin-inline-start:22px;border-inline-start:3px solid var(--line);padding-inline-start:14px}
 .replies .rev{border-top:0;padding:10px 0 4px}
 .replies .rform{margin:8px 0}
 .rmsg{font-size:14px;font-weight:600}
 
+/* footer */
+footer.site{position:relative;z-index:1;margin-top:20px;background:var(--card);border-top:3px double var(--line);color:var(--soft)}
+footer.site .in{max-width:1100px;margin:0 auto;padding:26px 18px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.flinks{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center}
+.flinks button{border:0;background:none;color:var(--accent);font-weight:700;font-size:15px;padding:4px 2px;text-decoration:underline;text-underline-offset:4px}
+.credit{font-size:14px}
+.credit .heart{color:var(--accent)}
+.credit b{font-family:var(--hf);color:var(--ink);font-size:17px}
+
+/* modal */
+dialog.modal{border:0;padding:0;border-radius:calc(var(--radius) + 4px);background:var(--card);color:var(--ink);width:min(680px,94vw);max-height:86vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.modal::backdrop{background:rgba(30,20,15,.5)}
+.mhead{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.mhead h2{flex:1;font-size:24px;color:var(--accent)}
+.mclose{border:1.5px solid var(--line);background:var(--paper);border-radius:50%;width:38px;height:38px;font-size:18px}
+.mbody{padding:6px 22px 24px;overflow:auto;max-height:calc(86vh - 72px)}
+.mbody h3{font-size:19px;margin:18px 0 4px}
+.mbody p,.mbody li{margin:4px 0}
+.mbody ul{padding-inline-start:22px;margin:4px 0}
+.mbody .upd{color:var(--soft);font-size:13px;margin-top:18px}
+
 .loading{text-align:center;padding:60px;color:var(--soft)}
-footer{text-align:center;color:var(--soft);padding:20px 0 30px;font-size:14px}
-footer .owner{font-size:12px;opacity:.8}
 .hidden{display:none!important}
 
 /* PDF / print */
 .pdf-mode .no-pdf{display:none!important}
 .pdf-mode{box-shadow:none!important;border:0!important}
 .pdf-mode .cols{grid-template-columns:1fr 1.5fr!important}
-.pdf-mode .ing li{break-inside:avoid}
-.pdf-mode .steps li{break-inside:avoid}
+.pdf-mode .ing li,.pdf-mode .steps li{break-inside:avoid}
 @media print{
-  header,footer,.toolbar,.no-pdf{display:none!important}
-  body{background:#fff}
+  header,footer,.toolbar,.no-pdf,.decor,#reviewsSec{display:none!important}
+  body{background:#fff!important}
   .sheet{box-shadow:none;border:0}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<div class="decor decor-l" id="decorL" aria-hidden="true"></div>
+<div class="decor decor-r" id="decorR" aria-hidden="true"></div>
 
 <header>
   <div class="wrap hbar">
-    <div class="brand" id="home">
-      <span class="logo">👩‍🍳</span>
+    <a class="brand" href="#" id="home" aria-label="המטבח של אמא – לדף הבית">
+      <span class="logo" aria-hidden="true">👩‍🍳</span>
       <div><h1 data-t="title"></h1><small data-t="subtitle"></small></div>
-    </div>
+    </a>
   </div>
 </header>
 
-<main class="wrap">
-  <section id="list">
+<main class="wrap" id="main" tabindex="-1">
+  <section id="list" aria-label="רשימת מתכונים">
     <div class="hero">
       <h2 data-t="heroTitle"></h2>
       <p data-t="heroSub"></p>
-      <div class="search"><span>🔍</span><input id="q" type="search" autocomplete="off"></div>
+      <div class="search"><span aria-hidden="true">🔍</span><label class="sr" for="q">חיפוש מתכון</label><input id="q" type="search" autocomplete="off"></div>
     </div>
-    <div class="chips" id="chips"></div>
-    <div class="grid" id="grid"><div class="loading" data-t="loading"></div></div>
+    <div class="chips" id="chips" role="group" aria-label="סינון לפי קטגוריה"></div>
+    <div class="grid" id="grid" aria-live="polite"><div class="loading" data-t="loading"></div></div>
   </section>
-  <section id="detail" class="hidden"></section>
-  <section id="reviewsSec" class="hidden"></section>
+  <section id="detail" class="hidden" aria-live="polite"></section>
+  <section id="reviewsSec" class="hidden" aria-label="ביקורות ותגובות"></section>
 </main>
 
-<footer><span data-t="footer"></span><br><small class="owner">© בעלת האתר: חני מיכאלי</small></footer>
+<footer class="site">
+  <div class="in">
+    <nav class="flinks" aria-label="מידע על האתר">
+      <button type="button" data-modal="terms">תנאי שימוש</button>
+      <button type="button" data-modal="a11y">הצהרת נגישות</button>
+      <button type="button" data-modal="privacy">מדיניות פרטיות</button>
+    </nav>
+    <div class="credit">
+      <div><b>המטבח של אמא</b> · נעשה באהבה <span class="heart" aria-label="אהבה">❤</span></div>
+      <div>© <span id="year"></span> חני מיכאלי · כל הזכויות שמורות</div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="modal" id="modal" aria-labelledby="mTitle">
+  <div class="mhead"><h2 id="mTitle"></h2><button type="button" class="mclose" id="mClose" aria-label="סגירת החלון">✕</button></div>
+  <div class="mbody" id="mBody"></div>
+</dialog>
 
 <script>
 const SUPABASE_URL = 'https://fzeapxqomuxdzzwmbtrr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TsPTHasIwYfcLHRoYwvegw_ZH1-fr93';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const QS = new URLSearchParams(location.search);
+const PREVIEW = QS.has('preview');
+
 const T = {
-  he:{title:'המטבח של אמא',subtitle:'מתכונים באהבה',heroTitle:'מה מבשלים היום?',heroSub:'כל המתכונים של אמא במקום אחד',
-      search:'חיפוש מתכון או מצרך...',all:'הכל',servings:'מנות',minutes:'דק׳',ingredients:'מצרכים',steps:'אופן ההכנה',
-      tips:'💡 הטיפים של אמא',pdf:'⬇ הורדת PDF',back:'→ לכל המתכונים',empty:'לא נמצאו מתכונים',loading:'טוען מתכונים...',
-      clear:'ניקוי סימונים',error:'לא הצלחנו לטעון את המתכונים. נסו לרענן.',footer:'נעשה באהבה ❤ במטבח של אמא',notFound:'המתכון לא נמצא',prep:'⏱'}
+  title:'המטבח של אמא',subtitle:'מתכונים באהבה',heroTitle:'מה מבשלים היום?',heroSub:'כל המתכונים של אמא במקום אחד',
+  search:'חיפוש מתכון או מצרך...',all:'הכל',servings:'מנות',minutes:'דק׳',ingredients:'מצרכים',steps:'אופן ההכנה',
+  tips:'💡 הטיפים של אמא',pdf:'⬇ הורדת PDF',back:'→ לכל המתכונים',empty:'לא נמצאו מתכונים',loading:'טוען מתכונים...',
+  clear:'ניקוי סימונים',error:'לא הצלחנו לטעון את המתכונים. נסו לרענן.',notFound:'המתכון לא נמצא'
 };
 
 const store = {
@@ -183,10 +301,11 @@ const store = {
   set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 };
 
-const lang = 'he';
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
 let ratings = {}, reviews = [], revRecipe = null, openReply = null, newRating = 0;
+let settings = { theme: 'notebook', decor: 'none', contact_email: '' };
 const REACTS = ['👍','❤️','😋','😂','😮','👏'];
+const REACT_NAMES = {'👍':'אהבתי','❤️':'לב','😋':'טעים','😂':'מצחיק','😮':'וואו','👏':'כל הכבוד'};
 const DEVICE = (() => {
   let d = store.get('momfood_device');
   if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set('momfood_device', d); }
@@ -195,11 +314,159 @@ const DEVICE = (() => {
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const t = k => T.he[k];
+const t = k => T[k];
 const pick = (obj, field) => obj[field+'_he'] || '';
 const lines = s => (s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 
-/* ---------- quantity scaling ---------- */
+/* ================= עיטורים (SVG) ================= */
+const f1 = n => n.toFixed(1);
+const vx = (y, amp, per, ph, cx = 70) => cx + amp * Math.sin(y / per + ph);
+const qpt = (p0, p1, p2, t) => [(1-t)*(1-t)*p0[0] + 2*(1-t)*t*p1[0] + t*t*p2[0], (1-t)*(1-t)*p0[1] + 2*(1-t)*t*p1[1] + t*t*p2[1]];
+const leaf = (x, y, a, len, w, cls = 'lf') => `<path class="${cls}" d="M0 0Q${f1(len*.45)} ${-w} ${len} 0Q${f1(len*.45)} ${w} 0 0Z" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})"/>`;
+const leafV = (x, y, a, len, w) => leaf(x, y, a, len, w) + `<path class="ln" d="M0 0L${f1(len*.85)} 0" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})"/>`;
+function stem(amp, per, ph, y0 = 690, y1 = 20){
+  let d = ''; for (let y = y0; y >= y1; y -= 10) d += (d ? 'L' : 'M') + f1(vx(y, amp, per, ph)) + ' ' + y;
+  return `<path class="st" d="${d}"/>`;
+}
+const curve = (p0, p1, p2) => `<path class="st" d="M${f1(p0[0])} ${f1(p0[1])}Q${f1(p1[0])} ${f1(p1[1])} ${f1(p2[0])} ${f1(p2[1])}"/>`;
+const slice = (cx, cy, r) => {
+  let p = `<circle class="fr" cx="${cx}" cy="${cy}" r="${r}"/><circle class="ln" cx="${cx}" cy="${cy}" r="${r-3}"/>`;
+  for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; p += `<line class="ln" x1="${cx}" y1="${cy}" x2="${f1(cx + Math.cos(an)*(r-3))}" y2="${f1(cy + Math.sin(an)*(r-3))}"/>`; }
+  return p;
+};
+const daisy = (cx, cy, r) => {
+  let p = ''; for (let a = 0; a < 8; a++) p += `<ellipse class="lf" cx="${cx}" cy="${f1(cy - r)}" rx="${f1(r*.38)}" ry="${f1(r*.75)}" transform="rotate(${a*45} ${cx} ${cy})"/>`;
+  return p + `<circle class="fr" cx="${cx}" cy="${cy}" r="${f1(r*.45)}"/>`;
+};
+function grainStalk(p0, p1, p2, n = 7){
+  let s = curve(p0, p1, p2);
+  for (let k = 0; k < n; k++) {
+    const t = 1 - k * 0.055, [x, y] = qpt(p0, p1, p2, t), [x2, y2] = qpt(p0, p1, p2, t - 0.01);
+    const ang = Math.atan2(y - y2, x - x2) * 180 / Math.PI;
+    s += `<ellipse class="fr" cx="${f1(x)}" cy="${f1(y)}" rx="4" ry="8" transform="rotate(${f1(ang + 90 - 28)} ${f1(x)} ${f1(y)}) translate(-5 0)"/>`;
+    s += `<ellipse class="fr" cx="${f1(x)}" cy="${f1(y)}" rx="4" ry="8" transform="rotate(${f1(ang + 90 + 28)} ${f1(x)} ${f1(y)}) translate(5 0)"/>`;
+  }
+  return s;
+}
+const DECORS = {
+  none: { name: 'ללא עיטור', svg: () => '' },
+  olive: { name: 'ענפי זית', svg: () => {
+    let s = stem(16, 120, 0);
+    for (let y = 660, i = 0; y > 40; y -= 34, i++) {
+      const x = vx(y, 16, 120, 0), side = i % 2 ? 1 : -1;
+      s += leaf(x, y, side > 0 ? -35 : -145, 46, 8);
+      if (i % 3 === 1) s += `<ellipse class="fr" cx="${f1(x - side*14)}" cy="${y + 14}" rx="6" ry="8.5"/>`;
+    }
+    return s;
+  }},
+  lavender: { name: 'פרחי לבנדר', svg: () => {
+    let s = '';
+    [[70,40,0],[48,120,-10],[94,150,10],[32,230,-16],[110,260,16]].forEach(([tx, ty, tilt]) => {
+      const p0 = [70 + tilt*.4, 690], p1 = [tx + tilt*1.5, (690 + ty)/2], p2 = [tx, ty];
+      s += curve(p0, p1, p2);
+      for (let k = 0; k < 10; k++) {
+        const [x, y] = qpt(p0, p1, p2, 1 - k*0.022);
+        s += `<ellipse class="fr" cx="${f1(x-4)}" cy="${f1(y)}" rx="3.4" ry="5.6" transform="rotate(-22 ${f1(x-4)} ${f1(y)})"/><ellipse class="fr" cx="${f1(x+4)}" cy="${f1(y+4)}" rx="3.4" ry="5.6" transform="rotate(22 ${f1(x+4)} ${f1(y+4)})"/>`;
+      }
+      const [lx, ly] = qpt(p0, p1, p2, 0.25);
+      s += leaf(lx, ly, -55 + tilt, 38, 4) + leaf(lx, ly, -125 + tilt, 38, 4);
+    });
+    return s;
+  }},
+  citrus: { name: 'פירות הדר', svg: () => {
+    let s = stem(20, 140, 1);
+    for (let y = 650, i = 0; y > 60; y -= 40, i++) {
+      const x = vx(y, 20, 140, 1), side = i % 2 ? 1 : -1;
+      s += leafV(x, y, side > 0 ? -30 : -150, 42, 12);
+      if (i % 3 === 0) { const cx = x - side*22, cy = y + 24; s += `<ellipse class="fr" cx="${f1(cx)}" cy="${cy}" rx="14" ry="11"/><circle class="ln" cx="${f1(cx - side*12)}" cy="${cy}" r="1.5"/>`; }
+    }
+    return s + slice(70, 40, 16);
+  }},
+  herbs: { name: 'עשבי תיבול', svg: () => {
+    let s = '';
+    [[56,60,-8],[90,140,10],[40,230,-14]].forEach(([tx, ty, tilt]) => {
+      const p0 = [70, 690], p1 = [tx + tilt*2, (690 + ty)/2], p2 = [tx, ty];
+      s += curve(p0, p1, p2);
+      for (let t = 0.98; t > 0.45; t -= 0.035) {
+        const [x, y] = qpt(p0, p1, p2, t);
+        s += `<path class="ln" d="M${f1(x)} ${f1(y)}l-11 -8M${f1(x)} ${f1(y)}l11 -8"/>`;
+      }
+    });
+    s += leafV(70, 620, -125, 50, 17) + leafV(70, 620, -55, 50, 17) + leafV(70, 585, -100, 40, 14) + leafV(70, 585, -80, 40, 14);
+    return s;
+  }},
+  wildflowers: { name: 'פרחי בר', svg: () => {
+    let s = '';
+    [[66,70,14,-6],[98,170,11,10],[38,250,12,-14],[86,370,9,6],[52,470,8,-8]].forEach(([tx, ty, r, tilt]) => {
+      const p0 = [70, 690], p1 = [tx + tilt*3, (690 + ty)/2], p2 = [tx, ty];
+      s += curve(p0, p1, p2);
+      const [lx, ly] = qpt(p0, p1, p2, 0.55);
+      s += leaf(lx, ly, tilt > 0 ? -40 : -140, 32, 7);
+      s += daisy(tx, ty, r);
+    });
+    return s;
+  }},
+  baking: { name: 'מאפים וכלים', svg: () => {
+    let s = '';
+    // מטרפה
+    s += `<path class="ln" d="M70 150V112"/><path class="ln" d="M70 112C52 92 54 50 70 40C86 50 88 92 70 112Z"/><path class="ln" d="M70 112C62 92 63 56 70 40C77 56 78 92 70 112Z"/><rect class="lf" x="66" y="140" width="8" height="26" rx="4"/>`;
+    // מאפין
+    s += `<path class="fr" d="M44 262Q46 226 70 224Q94 226 96 262Z"/><path class="lf" d="M48 262H92L86 296H54Z"/><path class="ln" d="M58 264L61 294M70 264V294M82 264L79 294"/><circle class="fr" cx="70" cy="218" r="5"/>`;
+    // מערוך
+    s += `<g transform="rotate(-30 70 380)"><rect class="lf" x="36" y="370" width="68" height="20" rx="10"/><path class="ln" d="M36 380H20M104 380H120"/><circle class="ln" cx="16" cy="380" r="4"/><circle class="ln" cx="124" cy="380" r="4"/></g>`;
+    // כף ומזלג
+    s += `<ellipse class="lf" cx="56" cy="478" rx="10" ry="15"/><path class="ln" d="M56 493V560"/><path class="ln" d="M80 462V488Q80 496 88 496Q96 496 96 488V462M88 462V490M88 496V560"/>`;
+    // שיבולת
+    s += grainStalk([70, 690], [64, 640], [72, 590], 6);
+    // נקודות קישוט
+    [200, 330, 440, 580].forEach(y => s += `<circle class="fr" cx="70" cy="${y}" r="2.5"/>`);
+    return s;
+  }},
+  wheat: { name: 'שיבולים', svg: () => {
+    let s = '';
+    s += grainStalk([70, 690], [40, 380], [62, 50], 9);
+    s += grainStalk([74, 690], [110, 420], [96, 140], 8);
+    s += grainStalk([66, 690], [26, 470], [34, 230], 7);
+    s += leaf(70, 600, -70, 90, 6) + leaf(70, 560, -110, 80, 6);
+    return s;
+  }},
+  cherries: { name: 'דובדבנים', svg: () => {
+    let s = stem(14, 100, 2);
+    for (let y = 640, i = 0; y > 50; y -= 46, i++) {
+      const x = vx(y, 14, 100, 2), side = i % 2 ? 1 : -1;
+      s += leafV(x, y, side > 0 ? -30 : -150, 40, 11);
+      if (i % 2 === 0) {
+        const ax = x - side*6, ay = y + 4;
+        s += `<path class="ln" d="M${f1(ax)} ${ay}Q${f1(ax - side*16)} ${ay + 14} ${f1(ax - side*14)} ${ay + 36}M${f1(ax)} ${ay}Q${f1(ax - side*2)} ${ay + 18} ${f1(ax + side*4)} ${ay + 38}"/><circle class="fr" cx="${f1(ax - side*14)}" cy="${ay + 43}" r="7.5"/><circle class="fr" cx="${f1(ax + side*4)}" cy="${ay + 45}" r="7.5"/>`;
+      }
+    }
+    return s;
+  }},
+  mint: { name: 'נענע ותה', svg: () => {
+    let s = stem(12, 90, 0.5, 560, 30);
+    for (let y = 530, i = 0; y > 50; y -= 42, i++) {
+      const x = vx(y, 12, 90, 0.5);
+      s += leafV(x, y, -28, 36, 13) + leafV(x, y, -152, 36, 13);
+    }
+    s += `<path class="lf" d="M38 600H102Q100 650 70 654Q40 650 38 600Z"/><path class="ln" d="M101 610Q120 612 116 630Q112 642 98 640"/><ellipse class="ln" cx="70" cy="662" rx="44" ry="6"/>`;
+    s += `<path class="ln" d="M58 590Q52 578 58 568Q64 558 58 548M74 590Q68 578 74 568Q80 558 74 548"/>`;
+    return s;
+  }}
+};
+function applyDecor(id){
+  const d = DECORS[id] || DECORS.none;
+  const svg = d.svg();
+  const html = svg ? `<svg viewBox="0 0 140 700" preserveAspectRatio="xMidYMax meet" focusable="false">${svg}</svg>` : '';
+  $('#decorL').innerHTML = html; $('#decorR').innerHTML = html;
+}
+function applyTheme(id){
+  if (!MF_FONTS[id]) id = 'notebook';
+  document.documentElement.dataset.theme = id;
+  mfLoadFonts(id);
+}
+function applyLook(theme, decor){ applyTheme(theme); applyDecor(decor); }
+
+/* ================= כמויות ================= */
 const FR = {'½':.5,'⅓':1/3,'⅔':2/3,'¼':.25,'¾':.75,'⅛':.125};
 const QRE = /^\s*((?:\d+\s+\d+\/\d+)|(?:\d+\/\d+)|(?:\d*\s*[½⅓⅔¼¾⅛])|(?:\d+(?:[.,]\d+)?))(?:\s*[-–]\s*((?:\d+\/\d+)|(?:\d+(?:[.,]\d+)?)))?/;
 function parseNum(s){
@@ -214,10 +481,7 @@ function fmt(n){
   const opts = [[0,''],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[1,'']];
   let best = opts[0];
   for (const o of opts) if (Math.abs(r-o[0]) < Math.abs(r-best[0])) best = o;
-  if (Math.abs(r-best[0]) < 0.04) {
-    const W = best[0] === 1 ? w+1 : w;
-    return ((W ? String(W) : '') + best[1]) || '0';
-  }
+  if (Math.abs(r-best[0]) < 0.04) { const W = best[0] === 1 ? w+1 : w; return ((W ? String(W) : '') + best[1]) || '0'; }
   return String(Math.round(n*10)/10);
 }
 function scaleLine(line, f){
@@ -228,53 +492,56 @@ function scaleLine(line, f){
   return '<b class="qty">' + a + b + '</b>' + esc(line.slice(m[0].length));
 }
 
-/* ---------- init texts ---------- */
+/* ================= תמונות ================= */
+const PLATE = `<svg viewBox="0 0 160 110" aria-hidden="true" focusable="false"><circle class="pl1" cx="80" cy="55" r="38"/><circle class="pl2" cx="80" cy="55" r="27"/><path class="pl3" d="M24 26v18m-5-18v11a5 5 0 0 0 10 0V26M24 44v42M136 26c-8 5-8 23 0 28v32"/></svg>`;
+const placeholder = c => `<div class="ph">${PLATE}<span class="emo" aria-hidden="true">${esc(c?.emoji || '🍽️')}</span></div>`;
+
+/* ================= רשימה ================= */
 function initTexts(){
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
   $('#q').placeholder = t('search');
+  $('#year').textContent = new Date().getFullYear();
 }
-
-/* ---------- list ---------- */
-function catName(c){ return c ? (pick(c,'name') || '') : ''; }
+function catName(c){ return c ? (c.name_he || '') : ''; }
 function renderChips(){
   const el = $('#chips');
   const used = new Set(recipes.map(r => r.category_id));
   const list = cats.filter(c => used.has(c.id));
-  el.innerHTML = `<button class="chip ${activeCat==='all'?'on':''}" data-c="all">${esc(t('all'))}</button>` +
-    list.map(c => `<button class="chip ${activeCat==c.id?'on':''}" data-c="${c.id}">${esc(c.emoji||'')} ${esc(catName(c))}</button>`).join('');
+  el.innerHTML = `<button class="chip" aria-pressed="${activeCat==='all'}" data-c="all">${esc(t('all'))}</button>` +
+    list.map(c => `<button class="chip" aria-pressed="${activeCat===c.id}" data-c="${c.id}"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</button>`).join('');
   el.querySelectorAll('.chip').forEach(b => b.onclick = () => { activeCat = b.dataset.c === 'all' ? 'all' : +b.dataset.c; renderChips(); renderGrid(); });
 }
 function matches(r){
   if (activeCat !== 'all' && r.category_id !== activeCat) return false;
   if (!query) return true;
-  const hay = ['title','description','ingredients','tips'].map(f => r[f+'_he']||'').join(' ').toLowerCase();
-  return hay.includes(query);
+  return ['title','description','ingredients','tips'].map(f => r[f+'_he']||'').join(' ').toLowerCase().includes(query);
 }
 function renderGrid(){
   const el = $('#grid');
+  if (!recipes.length && !cats.length) return;
   const list = recipes.filter(matches);
   if (!list.length) { el.innerHTML = `<div class="empty">🍳<br>${esc(t('empty'))}</div>`; return; }
   el.innerHTML = list.map(r => {
     const c = cats.find(x => x.id === r.category_id);
-    return `<article class="card" data-id="${r.id}">
-      <div class="thumb">${r.image_url ? `<img loading="lazy" src="${esc(r.image_url)}" alt="">` : esc(c?.emoji || '🍽️')}</div>
+    const rt = ratings[r.id];
+    return `<a class="card" href="#/r/${r.id}">
+      <div class="thumb">${r.image_url ? `<img loading="lazy" src="${esc(r.image_url)}" alt="${esc(pick(r,'title'))}">` : placeholder(c)}</div>
       <div class="body">
         <h3>${esc(pick(r,'title'))}</h3>
         <p>${esc(pick(r,'description'))}</p>
         <div class="meta">
-          ${c ? `<span>${esc(c.emoji||'')} ${esc(catName(c))}</span>` : ''}
-          ${r.prep_minutes ? `<span>⏱ ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
-          <span>🍽 ${r.servings} ${esc(t('servings'))}</span>
-          ${ratings[r.id] ? `<span>⭐ ${ratings[r.id].avg_rating} (${ratings[r.id].cnt})</span>` : ''}
+          ${c ? `<span><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>` : ''}
+          ${r.prep_minutes ? `<span><span aria-hidden="true">⏱</span> ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
+          <span><span aria-hidden="true">🍽</span> ${r.servings} ${esc(t('servings'))}</span>
+          ${rt ? `<span aria-label="דירוג ${rt.avg_rating} מתוך 5"><span aria-hidden="true">⭐</span> ${rt.avg_rating} (${rt.cnt})</span>` : ''}
         </div>
-      </div></article>`;
+      </div></a>`;
   }).join('');
-  el.querySelectorAll('.card').forEach(c => c.onclick = () => location.hash = '#/r/' + c.dataset.id);
 }
 $('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); renderGrid(); });
-$('#home').onclick = () => { location.hash = ''; };
+$('#home').onclick = e => { e.preventDefault(); location.hash = ''; };
 
-/* ---------- recipe page ---------- */
+/* ================= דף מתכון ================= */
 function checksKey(){ return 'momfood_checks_' + current.id; }
 function getChecks(){ try { return JSON.parse(store.get(checksKey()) || '[]'); } catch(e){ return []; } }
 
@@ -293,17 +560,17 @@ function renderDetail(){
       <button class="btn primary" id="pdf">${esc(t('pdf'))}</button>
     </div>
     <article class="sheet" id="sheet">
-      ${r.image_url ? `<div class="cover"><img src="${esc(r.image_url)}" crossorigin="anonymous" alt=""></div>` : ''}
+      <div class="cover">${r.image_url ? `<img src="${esc(r.image_url)}" crossorigin="anonymous" alt="${esc(pick(r,'title'))}">` : placeholder(c)}</div>
       <div class="inner">
-        ${c ? `<span class="cat-tag">${esc(c.emoji||'')} ${esc(catName(c))}</span>` : ''}
-        <h2>${esc(pick(r,'title'))}</h2>
+        ${c ? `<span class="cat-tag"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>` : ''}
+        <h2 id="rTitle" tabindex="-1">${esc(pick(r,'title'))}</h2>
         ${pick(r,'description') ? `<p class="desc">${esc(pick(r,'description'))}</p>` : ''}
         <div class="facts">
-          ${r.prep_minutes ? `<span class="fact">⏱ ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
+          ${r.prep_minutes ? `<span class="fact"><span aria-hidden="true">⏱</span> ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
           <span class="fact serv">
-            <button class="no-pdf" id="minus" aria-label="-">−</button>
-            <b>${curServ}</b> ${esc(t('servings'))}
-            <button class="no-pdf" id="plus" aria-label="+">+</button>
+            <button class="no-pdf" id="minus" aria-label="פחות מנות">−</button>
+            <b aria-live="polite">${curServ}</b> ${esc(t('servings'))}
+            <button class="no-pdf" id="plus" aria-label="יותר מנות">+</button>
           </span>
         </div>
         <div class="cols">
@@ -312,7 +579,7 @@ function renderDetail(){
             <ul class="ing">
               ${ings.map((l,i) => l.startsWith('#')
                 ? `<li class="head">${esc(l.replace(/^#+\s*/,''))}</li>`
-                : `<li data-i="${i}" class="${checks.includes(i)?'done':''}"><span class="box">✓</span><span class="txt">${scaleLine(l,f)}</span></li>`).join('')}
+                : `<li data-i="${i}" role="checkbox" tabindex="0" aria-checked="${checks.includes(i)}"><span class="box" aria-hidden="true">✓</span><span class="txt">${scaleLine(l,f)}</span></li>`).join('')}
             </ul>
           </div>
           <div>
@@ -324,14 +591,18 @@ function renderDetail(){
       </div>
     </article>`;
   $('#back').onclick = () => { location.hash = ''; };
-  $('#minus').onclick = () => { if (curServ > 1) { curServ--; renderDetail(); } };
-  $('#plus').onclick = () => { if (curServ < 99) { curServ++; renderDetail(); } };
+  $('#minus').onclick = () => { if (curServ > 1) { curServ--; renderDetail(); $('#minus').focus(); } };
+  $('#plus').onclick = () => { if (curServ < 99) { curServ++; renderDetail(); $('#plus').focus(); } };
   $('#clear').onclick = () => { store.set(checksKey(), '[]'); renderDetail(); };
-  el.querySelectorAll('.ing li[data-i]').forEach(li => li.onclick = () => {
+  const toggleIng = li => {
     const i = +li.dataset.i; let arr = getChecks();
     arr = arr.includes(i) ? arr.filter(x => x !== i) : [...arr, i];
     store.set(checksKey(), JSON.stringify(arr));
-    li.classList.toggle('done');
+    li.setAttribute('aria-checked', arr.includes(i));
+  };
+  el.querySelectorAll('.ing li[data-i]').forEach(li => {
+    li.onclick = () => toggleIng(li);
+    li.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleIng(li); } };
   });
   $('#pdf').onclick = downloadPdf;
 }
@@ -352,7 +623,7 @@ async function downloadPdf(){
     await html2pdf().set({
       margin: 8, filename: name,
       image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: ['li', '.tips'] }
     }).from(clone).save();
@@ -360,8 +631,7 @@ async function downloadPdf(){
   finally { holder.remove(); btn.disabled = false; btn.textContent = old; }
 }
 
-
-/* ---------- reviews ---------- */
+/* ================= ביקורות ================= */
 const starsTxt = n => { const k = Math.round(n); return '★'.repeat(k) + '☆'.repeat(5 - k); };
 const fmtDate = s => new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
 
@@ -379,15 +649,15 @@ async function loadReviews(id){
   reviews = error ? [] : (data || []);
   renderReviews();
 }
+function reactBtn(r, e){
+  const n = (r.reactions || {})[e] || 0, on = (r.mine || []).includes(e);
+  return `<button class="react" aria-pressed="${on}" aria-label="${REACT_NAMES[e]}${n ? ' (' + n + ')' : ''}" data-react="${e}" data-id="${r.id}">${e}${n ? `<b>${n}</b>` : ''}</button>`;
+}
 function reviewHTML(r, isReply){
-  const rs = REACTS.map(e => {
-    const n = (r.reactions || {})[e] || 0, on = (r.mine || []).includes(e);
-    return `<button class="react ${on ? 'on' : ''}" data-react="${e}" data-id="${r.id}">${e}${n ? `<b>${n}</b>` : ''}</button>`;
-  }).join('');
   return `<div class="rev">
-    <div class="head"><span class="who">${esc(r.author_name)}</span>${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''}${r.rating ? `<span class="stars">${starsTxt(r.rating)}</span>` : ''}<span class="when">${fmtDate(r.created_at)}</span></div>
+    <div class="head"><span class="who">${esc(r.author_name)}</span>${r.is_admin ? '<span class="mom-badge">👩‍🍳 אמא</span>' : ''}${r.rating ? `<span class="stars" aria-label="${r.rating} כוכבים">${starsTxt(r.rating)}</span>` : ''}<span class="when">${fmtDate(r.created_at)}</span></div>
     <div class="txt">${esc(r.body)}</div>
-    <div class="reacts">${rs}${isReply ? '' : `<button class="linkbtn" data-reply="${r.id}">↩ הגבה</button>`}</div>
+    <div class="reacts">${REACTS.map(e => reactBtn(r, e)).join('')}${isReply ? '' : `<button class="linkbtn" data-reply="${r.id}" aria-expanded="${openReply === r.id}">↩ הגבה</button>`}</div>
   </div>`;
 }
 function renderReviews(){
@@ -399,27 +669,29 @@ function renderReviews(){
   const avg = rated.length ? rated.reduce((a, r) => a + r.rating, 0) / rated.length : 0;
   el.innerHTML = `<div class="reviews">
     <h3 class="rt">💬 ביקורות ותגובות</h3>
-    <div class="avg">${rated.length ? `<span class="stars">${starsTxt(avg)}</span> ${avg.toFixed(1)} · ${rated.length} דירוגים` : 'עוד אין ביקורות – תהיו הראשונים! 🙂'}</div>
+    <div class="avg">${rated.length ? `<span class="stars" aria-hidden="true">${starsTxt(avg)}</span> ${avg.toFixed(1)} · ${rated.length} דירוגים` : 'עוד אין ביקורות – תהיו הראשונים! 🙂'}</div>
     <form class="rform" id="revForm">
-      <div class="starpick" id="starPick">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= newRating ? 'on' : ''}">★</button>`).join('')} <span class="hint">דירוג (לא חובה)</span></div>
-      <input class="rn" maxlength="40" placeholder="השם שלך" value="${myName}">
-      <textarea class="rb" maxlength="1000" placeholder="איך יצא לכם? מה שיניתם? 😊"></textarea>
-      <div><button class="btn primary" type="submit">שליחת ביקורת</button> <span class="rmsg"></span></div>
+      <div class="starpick" id="starPick" role="group" aria-label="דירוג (לא חובה)">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= newRating ? 'on' : ''}" aria-label="${n} כוכבים" aria-pressed="${n === newRating}">★</button>`).join('')} <span class="hint">דירוג (לא חובה)</span></div>
+      <label class="sr" for="revName">השם שלך</label>
+      <input id="revName" class="rn" maxlength="40" placeholder="השם שלך" value="${myName}">
+      <label class="sr" for="revBody">הביקורת שלך</label>
+      <textarea id="revBody" class="rb" maxlength="1000" placeholder="איך יצא לכם? מה שיניתם? 😊"></textarea>
+      <div><button class="btn primary" type="submit">שליחת ביקורת</button> <span class="rmsg" role="status"></span></div>
     </form>
     ${tops.map(r => `${reviewHTML(r, false)}
       <div class="replies">
         ${reviews.filter(x => x.parent_id === r.id).map(x => reviewHTML(x, true)).join('')}
         ${openReply === r.id ? `<form class="rform" data-parent="${r.id}">
-          <input class="rn" maxlength="40" placeholder="השם שלך" value="${myName}">
-          <textarea class="rb" maxlength="1000" placeholder="התגובה שלך..."></textarea>
-          <div><button class="btn primary" type="submit">שליחת תגובה</button> <span class="rmsg"></span></div>
+          <input class="rn" maxlength="40" placeholder="השם שלך" aria-label="השם שלך" value="${myName}">
+          <textarea class="rb" maxlength="1000" placeholder="התגובה שלך..." aria-label="התגובה שלך"></textarea>
+          <div><button class="btn primary" type="submit">שליחת תגובה</button> <span class="rmsg" role="status"></span></div>
         </form>` : ''}
       </div>`).join('')}
   </div>`;
 
   el.querySelectorAll('#starPick button').forEach(b => b.onclick = () => {
     const n = +b.dataset.star; newRating = newRating === n ? 0 : n;
-    el.querySelectorAll('#starPick button').forEach(x => x.classList.toggle('on', +x.dataset.star <= newRating));
+    el.querySelectorAll('#starPick button').forEach(x => { x.classList.toggle('on', +x.dataset.star <= newRating); x.setAttribute('aria-pressed', +x.dataset.star === newRating); });
   });
   el.querySelectorAll('form.rform').forEach(f => f.onsubmit = ev => {
     ev.preventDefault();
@@ -433,6 +705,7 @@ function renderReviews(){
   el.querySelectorAll('[data-react]').forEach(b => b.onclick = () => toggleReact(+b.dataset.id, b.dataset.react, b));
 }
 async function sendReview(parentId, name, body, rating, msg, btn){
+  if (PREVIEW) { msg.textContent = 'זו תצוגה מקדימה – לא נשלח'; return; }
   name = name.trim(); body = body.trim();
   if (!name) { msg.textContent = 'נא לכתוב שם'; return; }
   if (body.length < 2) { msg.textContent = 'נא לכתוב כמה מילים'; return; }
@@ -447,14 +720,12 @@ async function sendReview(parentId, name, body, rating, msg, btn){
   loadRatings();
 }
 async function toggleReact(id, emoji, btn){
+  if (PREVIEW) return;
   const r = reviews.find(x => x.id === id); if (!r) return;
   r.reactions = r.reactions || {}; r.mine = r.mine || [];
   const on = r.mine.includes(emoji);
-  const paint = () => {
-    const n = r.reactions[emoji] || 0;
-    btn.classList.toggle('on', r.mine.includes(emoji));
-    btn.innerHTML = emoji + (n ? `<b>${n}</b>` : '');
-  };
+  const paint = () => { const tmp = document.createElement('div'); tmp.innerHTML = reactBtn(r, emoji); const nb = tmp.firstChild;
+    btn.setAttribute('aria-pressed', nb.getAttribute('aria-pressed')); btn.setAttribute('aria-label', nb.getAttribute('aria-label')); btn.innerHTML = nb.innerHTML; };
   r.mine = on ? r.mine.filter(x => x !== emoji) : [...r.mine, emoji];
   r.reactions[emoji] = Math.max(0, (r.reactions[emoji] || 0) + (on ? -1 : 1));
   paint();
@@ -467,15 +738,83 @@ async function toggleReact(id, emoji, btn){
   }
 }
 
-/* ---------- routing ---------- */
+/* ================= חלונות מידע (פוטר) ================= */
+function contactLine(){
+  const e = (settings.contact_email || '').trim();
+  return e ? `בדוא״ל: <a href="mailto:${esc(e)}">${esc(e)}</a>` : 'באמצעות כתיבת תגובה באחד המתכונים באתר – אמא קוראת את כל התגובות';
+}
+const LEGAL = {
+  terms: () => ({ title: 'תנאי שימוש', body: `
+    <p>ברוכים הבאים ל"המטבח של אמא" – אתר מתכונים משפחתי ופרטי. השימוש באתר מהווה הסכמה לתנאים הבאים.</p>
+    <h3>זכויות יוצרים</h3>
+    <p>המתכונים, הטקסטים, הטיפים והתמונות באתר שייכים לחני מיכאלי ולמשפחתה, אלא אם צוין אחרת. אין להעתיק, לפרסם מחדש, למכור או להשתמש בהם לצרכים מסחריים ללא אישור מראש ובכתב.</p>
+    <h3>שימוש אישי</h3>
+    <ul>
+      <li>מותר לבשל מהמתכונים, להדפיס ולהוריד PDF לשימוש אישי ומשפחתי.</li>
+      <li>מותר לשתף קישור לאתר או למתכון. בשיתוף של מתכון – נשמח לקרדיט ל"המטבח של אמא".</li>
+      <li>אין לעשות שימוש מסחרי כלשהו בתכני האתר.</li>
+    </ul>
+    <h3>אלרגיות, רגישויות ובטיחות מזון</h3>
+    <p>המתכונים מוגשים כפי שהם, מניסיון ביתי. אין באתר מידע תזונתי מאומת, וזמני הכנה, כמויות ומספר מנות הם הערכה בלבד. באחריותכם לבדוק את רשימת המצרכים ואת תוויות המוצרים לגבי אלרגנים (כמו גלוטן, אגוזים, בוטנים, חלב, ביצים, שומשום ודגים), ולהקפיד על כללי היגיינה ובישול בטוח. האתר אינו מהווה ייעוץ תזונתי או רפואי, ובעלת האתר אינה אחראית לכל נזק שייגרם משימוש במתכונים.</p>
+    <h3>ביקורות ותגובות</h3>
+    <p>מי שכותב ביקורת או תגובה אחראי לתוכן שלה. נא לכתוב בכבוד. בעלת האתר רשאית להסתיר או למחוק כל תגובה, לפי שיקול דעתה.</p>
+    <h3>שינויים</h3>
+    <p>התנאים עשויים להתעדכן מעת לעת. המשך השימוש באתר לאחר עדכון מהווה הסכמה לתנאים המעודכנים.</p>
+    <p class="upd">עודכן לאחרונה: דצמבר 2026</p>` }),
+  a11y: () => ({ title: 'הצהרת נגישות', body: `
+    <p>אנחנו רוצים שכל אחד ואחת יוכלו ליהנות מהמתכונים של אמא, ולכן השקענו בהנגשת האתר. האתר הוא אתר משפחתי פרטי ללא מטרות רווח, ונבנה מתוך כוונה לעמוד ככל הניתן בהנחיות הנגישות הבינלאומיות WCAG 2.1 ברמה AA.</p>
+    <h3>מה הותאם באתר</h3>
+    <ul>
+      <li><b>ניווט מקלדת:</b> אפשר לעבור בין כל הקישורים, הכפתורים והשדות בעזרת מקש Tab, ולהפעיל אותם ב-Enter או ברווח. גם סימון המצרכים ברשימה עובד מהמקלדת.</li>
+      <li><b>קישור "דילוג לתוכן"</b> בתחילת העמוד, שמופיע בלחיצה הראשונה על Tab.</li>
+      <li><b>סימון מיקום ברור</b> (מסגרת בולטת) סביב האלמנט שנמצא בפוקוס.</li>
+      <li><b>ניגודיות צבעים:</b> כל ערכות הצבעים באתר נבדקו כך שהטקסט עומד ביחס ניגודיות של 4.5:1 לפחות מול הרקע.</li>
+      <li><b>הגדלת טקסט:</b> האתר מתאים את עצמו להגדלה של הדפדפן (Ctrl ו-+) ולמסכי טלפון.</li>
+      <li><b>קוראי מסך:</b> לתמונות המתכונים יש טקסט חלופי, לכפתורים יש תיאור, והעיטורים בצדדים מוסתרים מקוראי מסך.</li>
+      <li><b>חלונות קופצים</b> נסגרים במקש Esc.</li>
+      <li><b>הפחתת תנועה:</b> אם הגדרתם במערכת "הפחתת תנועה" – האנימציות באתר מבוטלות.</li>
+    </ul>
+    <h3>מגבלות ידועות</h3>
+    <p>חלק מהתמונות והתגובות מועלות על ידי גולשים או בני המשפחה, וייתכן שלא כולן מלוות בתיאור מלא. קובץ ה-PDF של המתכון נוצר כתמונה ולכן אינו נגיש לקוראי מסך – אפשר להשתמש במקום זאת בדף המתכון עצמו.</p>
+    <h3>נתקלתם בבעיה?</h3>
+    <p>אם משהו באתר לא נגיש עבורכם, נשמח מאוד לשמוע ולתקן. אפשר לפנות ${contactLine()}. נא לציין באיזה עמוד נתקלתם בבעיה ומה ניסיתם לעשות.</p>
+    <p class="upd">עודכן לאחרונה: דצמבר 2026</p>` }),
+  privacy: () => ({ title: 'מדיניות פרטיות', body: `
+    <p>הפרטיות שלכם חשובה לנו. בקצרה: האתר לא אוסף מידע אישי רגיש, לא מציג פרסומות ולא משתמש בכלי מעקב או בעוגיות פרסום.</p>
+    <h3>מה נשמר כשכותבים ביקורת</h3>
+    <p>כשכותבים ביקורת או תגובה נשמרים השם שבחרתם להציג, הטקסט, הדירוג ותאריך הכתיבה – והם מוצגים לכל הגולשים. אין צורך להירשם, ואין צורך למסור דוא״ל או טלפון. כדאי לא לכתוב בתגובות פרטים אישיים.</p>
+    <h3>מה נשמר בדפדפן שלכם</h3>
+    <p>כדי שהאתר יהיה נוח, הדפדפן שלכם שומר אצלכם (ב-localStorage, לא בשרת): את השם האחרון שכתבתם, את המצרכים שסימנתם, את העיצוב של האתר, ומזהה אקראי של המכשיר. המזהה נשלח לשרת רק כדי לזכור על אילו תגובות לחצתם אימוג׳י וכדי למנוע הצפה של הודעות – הוא לא מזהה אתכם אישית.</p>
+    <h3>שירותים חיצוניים</h3>
+    <p>האתר מאוחסן ב-GitHub Pages, המתכונים והתגובות נשמרים ב-Supabase, והגופנים נטענים מ-Google Fonts. כמו בכל אתר, שירותים אלה עשויים לקבל מידע טכני בסיסי כמו כתובת IP וסוג הדפדפן, לצורך הפעלת השירות.</p>
+    <h3>מחיקת מידע</h3>
+    <p>רוצים שנמחק ביקורת או תגובה שכתבתם? אפשר לפנות ${contactLine()}. את המידע שנשמר בדפדפן אפשר למחוק בעצמכם דרך הגדרות הדפדפן ("ניקוי נתוני גלישה").</p>
+    <p class="upd">עודכן לאחרונה: דצמבר 2026</p>` })
+};
+let lastFocus = null;
+function openModal(kind){
+  const m = LEGAL[kind](); lastFocus = document.activeElement;
+  $('#mTitle').textContent = m.title; $('#mBody').innerHTML = m.body;
+  const d = $('#modal'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  $('#mBody').scrollTop = 0; $('#mClose').focus();
+}
+function closeModal(){ const d = $('#modal'); if (d.close) d.close(); else d.removeAttribute('open'); }
+$('#modal').addEventListener('close', () => { if (lastFocus) lastFocus.focus(); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#mClose').onclick = closeModal;
+document.querySelectorAll('[data-modal]').forEach(b => b.onclick = () => openModal(b.dataset.modal));
+
+/* ================= ניווט ================= */
 function route(){
   const m = location.hash.match(/^#\/r\/(\d+)/);
   if (m) {
     const r = recipes.find(x => x.id === +m[1]) || null;
-    if (!current || !r || current.id !== r.id) { curServ = r ? r.servings : 4; openReply = null; newRating = 0; }
+    const changed = !current || !r || current.id !== r.id;
+    if (changed) { curServ = r ? r.servings : 4; openReply = null; newRating = 0; }
     current = r;
     $('#list').classList.add('hidden'); $('#detail').classList.remove('hidden');
     renderDetail(); window.scrollTo(0,0);
+    if (changed && $('#rTitle')) $('#rTitle').focus({ preventScroll: true });
     $('#reviewsSec').classList.toggle('hidden', !r);
     if (r) { if (revRecipe !== r.id) { reviews = []; renderReviews(); loadReviews(r.id); } else renderReviews(); }
   } else {
@@ -485,7 +824,15 @@ function route(){
 }
 window.addEventListener('hashchange', route);
 
-/* ---------- load ---------- */
+/* ================= טעינה ================= */
+async function loadSettings(){
+  if (PREVIEW) return;
+  const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+  if (error || !data) { if (error) console.error(error); return; }
+  settings = data;
+  applyLook(data.theme, data.decor);
+  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor }));
+}
 async function load(){
   const [c, r] = await Promise.all([
     sb.from('categories').select('*').order('sort_order').order('id'),
@@ -501,7 +848,22 @@ async function load(){
   loadRatings();
 }
 
+/* מצב תצוגה מקדימה (נפתח מתוך דף הניהול) */
+if (PREVIEW) {
+  settings.contact_email = QS.get('contact') || '';
+  applyLook(QS.get('theme') || 'notebook', QS.get('decor') || 'none');
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'momfood-look') return;
+    applyLook(e.data.theme, e.data.decor);
+    if (typeof e.data.contact === 'string') settings.contact_email = e.data.contact;
+  });
+} else {
+  let look = {}; try { look = JSON.parse(store.get('momfood_look') || '{}'); } catch(e) {}
+  applyDecor(look.decor || 'none');
+}
+
 initTexts();
+loadSettings();
 load();
 </script>
 </body>
