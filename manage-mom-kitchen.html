@@ -66,6 +66,24 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .savebar{position:sticky;bottom:0;background:var(--card);padding:12px 0 4px;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px}
 .savebar .btn{flex:1;padding:13px}
 
+/* קטגוריות ותגיות בעורך */
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset button{border:2px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.chipset button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chipset button .n{display:inline-block;background:#fff;color:var(--accent);border-radius:50%;width:18px;height:18px;line-height:18px;font-size:11px;text-align:center;margin-inline-start:4px}
+.taggrp{margin-top:6px}
+.taggrp b{display:block;font-size:13px;color:var(--soft);margin:8px 0 4px}
+/* כותרת ולוגו */
+.brandbox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.brandbox{grid-template-columns:1fr}}
+.logoprev{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;margin-top:10px}
+.logoprev .lg{font-size:40px;line-height:1;display:flex}
+.logoprev .lg img{height:56px;width:auto;max-width:140px}
+.logoprev b{font-family:'Frank Ruhl Libre',serif;font-size:24px;color:var(--accent)}
+.logoprev small{display:block;color:var(--soft)}
+.emoinp{display:flex;gap:6px;align-items:center}
+.emoinp input{width:90px!important;text-align:center;font-size:24px}
+
 /* AI */
 .aibox{background:linear-gradient(135deg,#fff3e6,#fdeaf3);border:2px solid #f3c9a8;border-radius:16px;padding:14px;margin-top:14px}
 .aibox b{font-size:18px}
@@ -175,11 +193,16 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
           <div class="hint note" id="aiStatus"></div>
         </div>
 
-        <div class="grid2">
-          <div><label>קטגוריה</label><select id="f_category"></select></div>
+        <label>🏷️ קטגוריות <span class="hint">– עד 3. הראשונה שנבחרה היא הראשית.</span></label>
+        <div class="chipset" id="f_cats"></div>
+
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
           <div><label>מנות</label><input type="number" id="f_servings" min="1" max="99" value="4"></div>
           <div><label>זמן הכנה <span class="hint">(דקות)</span></label><input type="number" id="f_prep" min="0"></div>
         </div>
+
+        <label>✅ כשרות ומאפיינים <span class="hint">– לפי אלה הגולשים יכולים לסנן באתר</span></label>
+        <div id="f_tags"></div>
 
         <label>📷 תמונת המתכון</label>
         <div class="imgbox">
@@ -211,6 +234,23 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 
     <!-- design -->
     <section id="designView" class="hidden">
+      <div class="dsec">
+        <h2>🏷️ שם האתר ולוגו</h2>
+        <div class="brandbox">
+          <div><label style="margin-top:6px">שם האתר <button type="button" class="emo-btn" data-emo="siteTitle">😊</button></label><input type="text" id="siteTitle" maxlength="40"></div>
+          <div><label style="margin-top:6px">תת-כותרת <button type="button" class="emo-btn" data-emo="siteSub">😊</button></label><input type="text" id="siteSub" maxlength="60"></div>
+        </div>
+        <label>לוגו – אימוג׳י <span class="hint">או תמונה</span></label>
+        <div class="row">
+          <div class="emoinp"><input type="text" id="logoEmoji" maxlength="16" aria-label="אימוג׳י הלוגו"><button type="button" class="btn small emo-btn" data-emo="logoEmoji" style="margin:0">😊 בחירה</button></div>
+          <span class="hint">או</span>
+          <label class="btn small primary" style="margin:0">🖼 העלאת תמונה ללוגו<input type="file" id="logoFile" accept="image/*" hidden></label>
+          <button type="button" class="btn small danger hidden" id="logoRemove">🗑 הסרת התמונה</button>
+        </div>
+        <label class="switch" style="margin-top:8px;font-weight:600;font-size:14px"><input type="checkbox" id="logoBg" checked> הסרת רקע אוטומטית <span class="hint">(מומלץ לתמונה על רקע לבן או אחיד)</span></label>
+        <div class="hint" id="logoStatus">הכי יפה: תמונה בלי רקע (PNG). אם יש רקע לבן – הוא יוסר אוטומטית.</div>
+        <div class="logoprev" id="logoPrev"></div>
+      </div>
       <div class="dsec">
         <h2>🎨 ערכת נושא</h2>
         <div class="hint">צבעים, כרטיסיות, כפתורים וגופנים של כל האתר. לחיצה מציגה מיד בתצוגה המקדימה למטה.</div>
@@ -261,7 +301,6 @@ const SUPABASE_URL = 'https://fzeapxqomuxdzzwmbtrr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_TsPTHasIwYfcLHRoYwvegw_ZH1-fr93';
 const BUCKET = 'recipes-images';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
@@ -305,10 +344,11 @@ function renderRecipes(){
   const el = $('#rlist');
   if (!list.length) { el.innerHTML = '<div class="center">אין עדיין מתכונים. לחצי על "מתכון חדש" 🙂</div>'; return; }
   el.innerHTML = list.map(r => {
-    const c = cats.find(x => x.id === r.category_id);
+    const rc = recCatIds(r).map(id => cats.find(x => x.id === id)).filter(Boolean);
+    const c = rc[0];
     return `<div class="item ${r.is_visible ? '' : 'off'}">
       <div class="pic">${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : esc(c?.emoji || '🍽️')}</div>
-      <div class="info"><b>${esc(title(r))}${r.is_visible ? '' : '<span class="badge">מוסתר</span>'}</b><small>${esc(catLabel(c))}</small></div>
+      <div class="info"><b>${esc(title(r))}${r.is_visible ? '' : '<span class="badge">מוסתר</span>'}</b><small>${rc.length ? rc.map(x => esc(catLabel(x))).join(' · ') : 'ללא קטגוריה'}</small></div>
       <div class="acts">
         <button class="btn small" data-a="edit" data-id="${r.id}">✏️ עריכה</button>
         <button class="btn small" data-a="vis" data-id="${r.id}">${r.is_visible ? '🙈 הסתרה' : '👁 הצגה'}</button>
@@ -348,12 +388,43 @@ function buildPanes(){
     </div>`).join('');
 }
 const FIELDS = ['title','description','ingredients','steps','tips'];
+const TAG_GROUPS = [
+  ['כשרות (אחד)', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
+  ['תזונה', [['gluten_free','ללא גלוטן','🌾'],['lactose_free','ללא לקטוז','🥛'],['sugar_free','ללא סוכר','🍬'],['nut_free','ללא אגוזים','🥜'],['egg_free','ללא ביצים','🥚'],['low_carb','דל פחמימות','🥗'],['healthy','בריא וקליל','💚']]],
+  ['מיוחד', [['passover','כשר לפסח','🍷'],['freezer','מתאים להקפאה','❄️'],['kids','אהוב על ילדים','🧒'],['spicy','חריף','🌶️'],['easy','קל להכנה','👌'],['budget','חסכוני','💰'],['make_ahead','אפשר להכין מראש','⏰']]]
+];
+const KASHRUT = ['meat','dairy','parve'];
+const ALL_TAGS = TAG_GROUPS.flatMap(([, l]) => l.map(x => x[0]));
+let selCats = [], selTagsE = new Set();
+const recCatIds = r => (r.category_ids && r.category_ids.length) ? r.category_ids : (r.category_id ? [r.category_id] : []);
+function renderCatChips(){
+  $('#f_cats').innerHTML = cats.map(c => { const i = selCats.indexOf(c.id);
+    return `<button type="button" data-cat="${c.id}" aria-pressed="${i >= 0}">${esc(c.emoji || '')} ${esc(c.name_he)}${i >= 0 ? `<span class="n">${i + 1}</span>` : ''}</button>`; }).join('');
+  $('#f_cats').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
+    const id = +b.dataset.cat, i = selCats.indexOf(id);
+    if (i >= 0) selCats.splice(i, 1);
+    else if (selCats.length >= 3) { toast('אפשר לבחור עד 3 קטגוריות', true); return; }
+    else selCats.push(id);
+    renderCatChips();
+  });
+}
+function renderTagChips(){
+  $('#f_tags').innerHTML = TAG_GROUPS.map(([g, list]) => `<div class="taggrp"><b>${g}</b><div class="chipset">${list.map(([id, name, ic]) =>
+    `<button type="button" data-tg="${id}" aria-pressed="${selTagsE.has(id)}">${ic} ${name}</button>`).join('')}</div></div>`).join('');
+  $('#f_tags').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => {
+    const id = b.dataset.tg;
+    if (selTagsE.has(id)) selTagsE.delete(id);
+    else { if (KASHRUT.includes(id)) KASHRUT.forEach(k => selTagsE.delete(k)); selTagsE.add(id); }
+    renderTagChips();
+  });
+}
 
 function openEditor(r){
   editing = r || null;
   $('#editTitle').textContent = r ? 'עריכת מתכון' : 'מתכון חדש';
-  $('#f_category').innerHTML = '<option value="">ללא קטגוריה</option>' + cats.map(c => `<option value="${c.id}">${esc(catLabel(c))}</option>`).join('');
-  $('#f_category').value = r?.category_id ?? (cats[0]?.id ?? '');
+  selCats = r ? recCatIds(r).slice(0, 3) : [];
+  selTagsE = new Set((r?.tags || []).filter(x => ALL_TAGS.includes(x)));
+  renderCatChips(); renderTagChips();
   $('#f_servings').value = r?.servings ?? 4;
   $('#f_prep').value = r?.prep_minutes ?? '';
   $('#f_visible').checked = r ? r.is_visible : true;
@@ -432,8 +503,11 @@ $('#aiFile').onchange = async e => {
     $('#f_tips_he').value = r.tips || '';
     if (r.servings > 0) $('#f_servings').value = r.servings;
     if (r.prep_minutes > 0) $('#f_prep').value = r.prep_minutes;
-    const c = cats.find(x => x.name_he === r.category) || cats.find(x => r.category && (x.name_he.includes(r.category) || r.category.includes(x.name_he)));
-    if (c) $('#f_category').value = c.id;
+    const findCat = n => cats.find(x => x.name_he === n) || cats.find(x => n && (x.name_he.includes(n) || n.includes(x.name_he)));
+    const names = Array.isArray(r.categories) && r.categories.length ? r.categories : [r.category];
+    const ids = [...new Set(names.map(findCat).filter(Boolean).map(c => c.id))].slice(0, 3);
+    if (ids.length) { selCats = ids; renderCatChips(); }
+    if (Array.isArray(r.tags)) { selTagsE = new Set(r.tags.filter(x => ALL_TAGS.includes(x))); renderTagChips(); }
     if (r.source === 'photo' && !imageUrl) {
       try { setImage(await uploadBlob(blobs[0])); $('#imgStatus').textContent = '✅ התמונה נוספה כתמונת המנה'; } catch (_) {}
     }
@@ -448,7 +522,9 @@ $('#aiFile').onchange = async e => {
 $('#save').onclick = async () => {
   const p = {
     id: editing?.id ?? '',
-    category_id: $('#f_category').value,
+    category_id: selCats[0] ?? '',
+    category_ids: selCats.slice(0, 3),
+    tags: [...selTagsE],
     servings: $('#f_servings').value || '4',
     prep_minutes: $('#f_prep').value,
     image_url: imageUrl || '',
@@ -475,7 +551,7 @@ function catCard(c){
       <input type="number" class="o" value="${c?.sort_order ?? (cats.length + 1)}" title="סדר">
     </div>
     <div class="row">
-      ${c ? `<small class="hint grow">${recipes.filter(r => r.category_id === c.id).length} מתכונים</small>
+      ${c ? `<small class="hint grow">${recipes.filter(r => recCatIds(r).includes(c.id)).length} מתכונים</small>
              <button class="btn small danger" data-a="del">🗑 מחיקה</button>` : ''}
       <button class="btn small ${c ? '' : 'green'}" data-a="save">${c ? '💾 שמירה' : '＋ הוספה'}</button>
     </div></div>`;
@@ -505,6 +581,7 @@ async function catAction(a, card, btn){
     await loadAll();
   } catch (e) { fail(e); btn.disabled = false; }
 }
+
 
 /* ---------- reviews (admin) ---------- */
 let revs = [], replyOpen = null;
@@ -563,6 +640,7 @@ async function reviewAction(a, id, btn){
   } catch (e) { fail(e); btn.disabled = false; }
 }
 
+
 /* ---------- design (themes & decor) ---------- */
 const THEMES = [
   ['notebook','מחברת מתכונים קלאסית','#fbf6ee','#b04a26','#e3a03a','#3b2a20'],
@@ -604,17 +682,20 @@ const TIPS_LIST = [
   ['chalk','לוח גיר','background:#2d4436;box-shadow:inset 0 0 0 4px #6b4a2b;color:#fff'],
   ['elegant','אלגנטי','background:#fff;border-top:1px solid #e3a03a;border-bottom:1px solid #e3a03a']
 ];
-let look = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '' }, savedLook = null, pvMode = 'desktop', pvPage = 'home', designReady = false;
+let look = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '', site_title: 'המטבח של אמא', site_subtitle: 'מתכונים באהבה', logo_emoji: '👩‍🍳', logo_url: '' }, savedLook = null, pvMode = 'desktop', pvPage = 'home', designReady = false;
 
 async function openDesign(){
   if (!designReady) {
     const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
     if (error) { fail(error); return; }
-    if (data) look = { theme: data.theme, decor: data.decor, tips_style: data.tips_style || 'note', contact_email: data.contact_email || '' };
+    if (data) look = { theme: data.theme, decor: data.decor, tips_style: data.tips_style || 'note', contact_email: data.contact_email || '',
+      site_title: data.site_title || 'המטבח של אמא', site_subtitle: data.site_subtitle ?? '', logo_emoji: data.logo_emoji || '', logo_url: data.logo_url || '' };
     savedLook = { ...look };
     $('#contactEmail').value = look.contact_email;
+    $('#siteTitle').value = look.site_title; $('#siteSub').value = look.site_subtitle; $('#logoEmoji').value = look.logo_emoji;
     designReady = true;
-    const pr = new URLSearchParams({ preview: '1', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email });
+    const pr = new URLSearchParams({ preview: '1', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email,
+      title: look.site_title, sub: look.site_subtitle, emoji: look.logo_emoji, logo: look.logo_url });
     $('#pvFrame').src = 'index.html?' + pr.toString();
   }
   renderDesign(); sizePreview();
@@ -629,12 +710,15 @@ function renderDesign(){
   $('#themeGrid').querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { look.theme = b.dataset.theme; changed(); });
   $('#decorGrid').querySelectorAll('[data-decor]').forEach(b => b.onclick = () => { look.decor = b.dataset.decor; changed(); });
   $('#tipsGrid').querySelectorAll('[data-tips]').forEach(b => b.onclick = () => { look.tips_style = b.dataset.tips; setPvPage('recipe'); changed(); });
-  const dirty = savedLook && ['theme','decor','tips_style','contact_email'].some(k => look[k] !== savedLook[k]);
+  const dirty = savedLook && Object.keys(look).some(k => look[k] !== savedLook[k]);
   $('#dirty').classList.toggle('hidden', !dirty);
+  $('#logoPrev').innerHTML = `<span class="lg">${look.logo_url ? `<img src="${esc(look.logo_url)}" alt="">` : esc(look.logo_emoji || '👩‍🍳')}</span><div><b>${esc(look.site_title || '')}</b><small>${esc(look.site_subtitle || '')}</small></div>`;
+  $('#logoRemove').classList.toggle('hidden', !look.logo_url);
 }
 function pushPreview(){
   const w = $('#pvFrame').contentWindow;
-  if (w) w.postMessage({ type: 'momfood-look', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email }, location.origin);
+  if (w) w.postMessage({ type: 'momfood-look', theme: look.theme, decor: look.decor, tips: look.tips_style, contact: look.contact_email,
+    brand: { site_title: look.site_title, site_subtitle: look.site_subtitle, logo_emoji: look.logo_emoji, logo_url: look.logo_url } }, location.origin);
 }
 function setPvPage(page){
   pvPage = page;
@@ -647,6 +731,60 @@ function setPvPage(page){
 document.querySelectorAll('[data-pvp]').forEach(b => b.onclick = () => setPvPage(b.dataset.pvp));
 function changed(){ renderDesign(); pushPreview(); }
 $('#contactEmail').oninput = e => { look.contact_email = e.target.value.trim(); changed(); };
+$('#siteTitle').oninput = e => { look.site_title = e.target.value; changed(); };
+$('#siteSub').oninput = e => { look.site_subtitle = e.target.value; changed(); };
+$('#logoEmoji').oninput = e => { look.logo_emoji = e.target.value.trim(); if (look.logo_emoji) look.logo_url = ''; changed(); };
+$('#logoRemove').onclick = () => { look.logo_url = ''; if (!look.logo_emoji) { look.logo_emoji = '👩‍🍳'; $('#logoEmoji').value = look.logo_emoji; } changed(); };
+
+/* הסרת רקע אחיד מתמונה (מילוי מהשוליים פנימה) + חיתוך שוליים ריקים */
+async function removeBackground(file){
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, 600 / Math.max(img.width, img.height));
+  const W = Math.round(img.width * s), H = Math.round(img.height * s);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, W, H);
+  const im = ctx.getImageData(0, 0, W, H), d = im.data;
+  const at = (x, y) => (y * W + x) * 4;
+  const corners = [at(0,0), at(W-1,0), at(0,H-1), at(W-1,H-1)];
+  const hasAlphaBg = corners.every(i => d[i+3] < 20);
+  if (!hasAlphaBg) {
+    const bg = [0,1,2].map(k => corners.reduce((a, i) => a + d[i+k], 0) / 4);
+    const dist = i => Math.abs(d[i]-bg[0]) + Math.abs(d[i+1]-bg[1]) + Math.abs(d[i+2]-bg[2]);
+    const TOL = 70, seen = new Uint8Array(W * H), q = new Int32Array(W * H); let qh = 0, qt = 0;
+    const push = (x, y) => { const p = y * W + x; if (!seen[p] && dist(p * 4) <= TOL) { seen[p] = 1; q[qt++] = p; } };
+    for (let x = 0; x < W; x++) { push(x, 0); push(x, H - 1); }
+    for (let y = 0; y < H; y++) { push(0, y); push(W - 1, y); }
+    while (qh < qt) { const p = q[qh++], x = p % W, y = (p / W) | 0;
+      d[p*4+3] = 0;
+      if (x > 0) push(x-1, y); if (x < W-1) push(x+1, y); if (y > 0) push(x, y-1); if (y < H-1) push(x, y+1); }
+    // ריכוך קצוות
+    for (let y = 1; y < H-1; y++) for (let x = 1; x < W-1; x++) { const p = y*W + x;
+      if (!seen[p] && (seen[p-1] || seen[p+1] || seen[p-W] || seen[p+W])) { const k = dist(p*4); if (k < TOL * 2) d[p*4+3] = Math.min(d[p*4+3], Math.round(255 * (k - TOL) / TOL)); } }
+    ctx.putImageData(im, 0, 0);
+  }
+  // חיתוך שוליים שקופים
+  const d2 = ctx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d2[at(x,y)+3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) throw new Error('לא נשאר כלום בתמונה אחרי הסרת הרקע – נסי בלי הסרת רקע');
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return await new Promise(res => o.toBlob(res, 'image/png'));
+}
+$('#logoFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const st = $('#logoStatus'); st.textContent = '⏳ מכינה את הלוגו...';
+  try {
+    let blob;
+    if ($('#logoBg').checked) blob = await removeBackground(file);
+    else { const img = await createImageBitmap(file); const s = Math.min(1, 600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); blob = await new Promise(res => c.toBlob(res, 'image/png')); }
+    const path = `brand/logo-${Date.now()}.png`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/png', cacheControl: '31536000', upsert: false });
+    if (error) throw error;
+    look.logo_url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    st.textContent = '✅ הלוגו מוכן – אפשר לראות בתצוגה המקדימה, ואז "שמירת העיצוב לאתר".';
+    changed();
+  } catch (err) { st.textContent = '❌ ' + (err.message || 'ההעלאה נכשלה'); console.error(err); }
+};
 $('#pvFrame').addEventListener('load', pushPreview);
 function sizePreview(){
   const wrap = $('#pvWrap'), fr = $('#pvFrame');
@@ -666,9 +804,11 @@ window.addEventListener('resize', () => { if (!$('#designView').classList.contai
 $('#saveDesign').onclick = async () => {
   const email = look.contact_email;
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('כתובת הדוא״ל לא נראית תקינה', true); return; }
+  if (!look.site_title.trim()) { toast('צריך לכתוב שם לאתר', true); return; }
   const btn = $('#saveDesign'); btn.disabled = true; btn.textContent = '⏳ שומר...';
   try {
-    await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_tips: look.tips_style, p_contact: email });
+    await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_tips: look.tips_style, p_contact: email,
+      p_title: look.site_title.trim(), p_subtitle: (look.site_subtitle || '').trim(), p_logo_emoji: look.logo_emoji || '', p_logo_url: look.logo_url || '' });
     savedLook = { ...look }; renderDesign(); toast('העיצוב נשמר – כל הגולשים רואים אותו עכשיו ✓');
   } catch (e) { fail(e); }
   finally { btn.disabled = false; btn.textContent = '💾 שמירת העיצוב לאתר'; }
@@ -686,12 +826,19 @@ const EMOJI = {
 };
 const seg = str => (typeof Intl !== 'undefined' && Intl.Segmenter)
   ? [...new Intl.Segmenter('he', { granularity: 'grapheme' }).segment(str)].map(x => x.segment).filter(x => x.trim())
-  : Array.from(str).filter(x => x.trim() && !/[\u200d\ufe0f]/.test(x));
-let emoTarget = null, emoCat = 'אוכל';
+  : Array.from(str).filter(x => x.trim() && !/[‍️]/.test(x));
+let emoTarget = null, emoCat = null;
+const FAV = '⭐ מועדפים';
+const emoCounts = () => { try { return JSON.parse(store.get('momfood_emoji_counts') || '{}'); } catch (e) { return {}; } };
+const favList = () => Object.entries(emoCounts()).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 48).map(([e]) => e);
 function renderEmoji(){
   const p = $('#emojiPop');
-  p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${Object.keys(EMOJI).map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${seg(EMOJI[k])[0]} ${k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
-    <div class="emo-grid">${seg(EMOJI[emoCat]).map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
+  const favs = favList();
+  if (!emoCat) emoCat = favs.length ? FAV : 'אוכל';
+  const cats = (favs.length ? [FAV] : []).concat(Object.keys(EMOJI));
+  const list = emoCat === FAV ? favs : seg(EMOJI[emoCat] || '');
+  p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${cats.map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${k === FAV ? k : seg(EMOJI[k])[0] + ' ' + k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
+    <div class="emo-grid">${list.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
   p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { emoCat = b.dataset.cat; renderEmoji(); });
   p.querySelector('.emo-x').onclick = () => p.classList.add('hidden');
   p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => insertEmoji(b.dataset.e));
@@ -699,13 +846,14 @@ function renderEmoji(){
 function insertEmoji(e){
   const t = emoTarget; if (!t) return;
   const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? t.value.length;
-  t.setRangeText(e, a, b, 'end');
+  if (t.id === 'logoEmoji') t.value = e; else t.setRangeText(e, a, b, 'end');
   t.dispatchEvent(new Event('input', { bubbles: true }));
+  const c = emoCounts(); c[e] = (c[e] || 0) + 1; store.set('momfood_emoji_counts', JSON.stringify(c));
 }
 document.addEventListener('click', ev => {
   const btn = ev.target.closest('.emo-btn');
   const pop = $('#emojiPop');
-  if (btn) { ev.preventDefault(); emoTarget = document.getElementById(btn.dataset.emo); renderEmoji(); pop.classList.remove('hidden'); return; }
+  if (btn) { ev.preventDefault(); emoTarget = document.getElementById(btn.dataset.emo); emoCat = null; renderEmoji(); pop.classList.remove('hidden'); return; }
   if (!pop.classList.contains('hidden') && !ev.composedPath().includes(pop)) pop.classList.add('hidden');
 });
 
