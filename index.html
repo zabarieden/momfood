@@ -21,6 +21,52 @@ const MF_FONTS = {
   terracotta:'Suez+One&family=Assistant:wght@400;600;700',
   minimal:'Heebo:wght@400;600;800'
 };
+const MF_FONT_LIST = [
+  ['Assistant','אסיסטנט – נקי ומודרני','400;700',1],
+  ['Heebo','היבו – פשוט ונעים','400;700',1],
+  ['Rubik','רוביק – רך וידידותי','400;700',1],
+  ['Varela Round','וארלה – עגלגל','',1],
+  ['Open Sans','אופן סאנס – קלאסי וקריא','400;700',1],
+  ['Noto Sans Hebrew','נוטו – נקי במיוחד','400;700',1],
+  ['IBM Plex Sans Hebrew','פלקס – מסודר ומקצועי','400;700',1],
+  ['Arimo','ארימו – כמו אריאל','400;700',1],
+  ['Alef','אלף – עברי קלאסי','400;700',1],
+  ['Fredoka','פרדוקה – עגול ושמח','400;700',1],
+  ['Playpen Sans Hebrew','כתב יד שמח','400;700',1],
+  ['Miriam Libre','מרים – ספרותי','400;700',1],
+  ['Frank Ruhl Libre','פרנק-רוהל – כמו בעיתון','400;700',1],
+  ['David Libre','דוד – מסורתי','400;700',1],
+  ['Noto Serif Hebrew','נוטו סריף – כמו בספר','400;700',1],
+  ['Tinos','טינוס – כמו טיימס','400;700',1],
+  ['Bona Nova','בונה נובה – אלגנטי','400;700',1],
+  ['Noto Rashi Hebrew','כתב רש״י','400;700',0],
+  ['Bellefair','בלפייר – עדין ויוקרתי','',0],
+  ['Suez One','סואץ – כותרת חזקה','',0],
+  ['Secular One','סקולר – כותרת עבה','',0],
+  ['Amatic SC','אמטיק – כתב יד צר','400;700',0],
+  ['Karantina','קרנטינה – צר ודרמטי','400;700',0],
+  ['Solitreo','סוליטראו – כתב יד עתיק','',0],
+  ['Rubik Bubbles','רוביק בועות','',0],
+  ['Rubik Doodle Shadow','רוביק שרבוט','',0],
+  ['Rubik Wet Paint','רוביק צבע נוזל','',0],
+  ['Rubik Dirt','רוביק מחוספס','',0],
+  ['Rubik Moonrocks','רוביק סלעי ירח','',0],
+  ['Rubik Puddles','רוביק שלוליות','',0]
+];
+const mfFontHref = f => 'https://fonts.googleapis.com/css2?family=' + f[0].replace(/ /g, '+') + (f[2] ? ':wght@' + f[2] : '') + '&display=swap';
+/* גופן שנבחר בצד המנהל (גובר על הגופן של ערכת הנושא, אבל לא על "גופן קריא" בנגישות) */
+function mfApplyFont(name){
+  const html = document.documentElement;
+  let st = document.getElementById('mf-font-css'); if (!st) { st = document.createElement('style'); st.id = 'mf-font-css'; document.head.appendChild(st); }
+  const f = MF_FONT_LIST.find(x => x[0] === name);
+  if (!f) { html.removeAttribute('data-font'); st.textContent = ''; return; }
+  let l = document.getElementById('mf-font-link');
+  if (!l) { l = document.createElement('link'); l.id = 'mf-font-link'; l.rel = 'stylesheet'; document.head.appendChild(l); }
+  if (l.href !== mfFontHref(f)) l.href = mfFontHref(f);
+  html.dataset.font = f[0];
+  const fam = `'${f[0]}',system-ui,sans-serif`;
+  st.textContent = `html[data-font]:not(.a-font){--hf:${fam};${f[3] ? `--bf:${fam};` : ''}}`;
+}
 function mfLoadFonts(theme){
   const id = 'mf-fonts', href = 'https://fonts.googleapis.com/css2?family=' + (MF_FONTS[theme] || MF_FONTS.notebook) + '&display=swap';
   let l = document.getElementById(id);
@@ -36,6 +82,7 @@ function mfLoadFonts(theme){
   html.dataset.theme = MF_FONTS[theme] ? theme : 'notebook';
   html.dataset.tips = qs.get('tips') || look.tips || 'note';
   mfLoadFonts(html.dataset.theme);
+  mfApplyFont(qs.has('preview') ? (qs.get('font') || '') : (look.font || ''));
   try {
     const a = JSON.parse(localStorage.getItem('momfood_a11y') || '{}');
     (a.flags || []).forEach(f => html.classList.add('a-' + f));
@@ -1256,8 +1303,9 @@ async function loadSettings(){
   if (error || !data) { if (error) console.error(error); return; }
   settings = Object.assign(settings, data);
   applyLook(data.theme, data.decor, data.tips_style);
+  mfApplyFont(data.font || '');
   applyBrand();
-  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor, tips: data.tips_style, title: settings.site_title, sub: settings.site_subtitle, emoji: settings.logo_emoji, logo: settings.logo_url }));
+  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor, tips: data.tips_style, font: data.font || '', title: settings.site_title, sub: settings.site_subtitle, emoji: settings.logo_emoji, logo: settings.logo_url }));
 }
 async function load(){
   const [c, r] = await Promise.all([
@@ -1283,6 +1331,7 @@ if (PREVIEW) {
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'momfood-look') return;
     applyLook(e.data.theme, e.data.decor, e.data.tips);
+    if (typeof e.data.font === 'string') mfApplyFont(e.data.font);
     if (typeof e.data.contact === 'string') settings.contact_email = e.data.contact;
     if (e.data.brand) { Object.assign(settings, e.data.brand); applyBrand(); }
   });
