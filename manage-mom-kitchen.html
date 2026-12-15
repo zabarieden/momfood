@@ -198,7 +198,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
           <div class="hint note" id="aiStatus"></div>
         </div>
 
-        <label>🏷️ קטגוריות <span class="hint">– עד 3. הראשונה שנבחרה היא הראשית.</span></label>
+        <label>🏷️ קטגוריות <span class="hint">– אפשר לבחור כמה שרוצים. הראשונה שנבחרה היא הראשית.</span></label>
         <div class="chipset" id="f_cats"></div>
 
         <div class="grid2" style="grid-template-columns:1fr 1fr">
@@ -409,7 +409,6 @@ function renderCatChips(){
   $('#f_cats').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
     const id = +b.dataset.cat, i = selCats.indexOf(id);
     if (i >= 0) selCats.splice(i, 1);
-    else if (selCats.length >= 3) { toast('אפשר לבחור עד 3 קטגוריות', true); return; }
     else selCats.push(id);
     renderCatChips();
   });
@@ -428,7 +427,7 @@ function renderTagChips(){
 function openEditor(r){
   editing = r || null;
   $('#editTitle').textContent = r ? 'עריכת מתכון' : 'מתכון חדש';
-  selCats = r ? recCatIds(r).slice(0, 3) : [];
+  selCats = r ? recCatIds(r).slice() : [];
   selTagsE = new Set((r?.tags || []).filter(x => ALL_TAGS.includes(x)));
   renderCatChips(); renderTagChips();
   $('#f_servings').value = r?.servings ?? 4;
@@ -511,7 +510,7 @@ $('#aiFile').onchange = async e => {
     if (r.prep_minutes > 0) $('#f_prep').value = r.prep_minutes;
     const findCat = n => cats.find(x => x.name_he === n) || cats.find(x => n && (x.name_he.includes(n) || n.includes(x.name_he)));
     const names = Array.isArray(r.categories) && r.categories.length ? r.categories : [r.category];
-    const ids = [...new Set(names.map(findCat).filter(Boolean).map(c => c.id))].slice(0, 3);
+    const ids = [...new Set(names.map(findCat).filter(Boolean).map(c => c.id))];
     if (ids.length) { selCats = ids; renderCatChips(); }
     if (Array.isArray(r.tags)) { selTagsE = new Set(r.tags.filter(x => ALL_TAGS.includes(x))); renderTagChips(); }
     if (r.source === 'photo' && !imageUrl) {
@@ -529,7 +528,7 @@ $('#save').onclick = async () => {
   const p = {
     id: editing?.id ?? '',
     category_id: selCats[0] ?? '',
-    category_ids: selCats.slice(0, 3),
+    category_ids: selCats.slice(),
     tags: [...selTagsE],
     servings: $('#f_servings').value || '4',
     prep_minutes: $('#f_prep').value,
