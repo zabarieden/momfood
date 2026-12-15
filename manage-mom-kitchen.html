@@ -18,7 +18,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:900px;margin:0 auto;padding:0 14px}
 header{background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20}
 .hbar{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}
-.hbar h1{font-size:22px;color:var(--accent);flex:1}
+.hbar h1{font-size:22px;color:var(--accent);flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#admLogo{display:inline-flex}
+#admLogo img{height:32px;width:auto;max-width:70px}
 .hbar a{color:var(--soft);font-weight:600;font-size:15px}
 .tabs{display:flex;gap:6px;padding:12px 0;flex-wrap:wrap}
 .tabs .tab{min-width:120px}
@@ -145,6 +147,9 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 .emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));overflow-y:auto;padding:6px}
 .emo-grid button{border:0;background:none;font-size:26px;padding:4px;cursor:pointer;border-radius:8px}
 .emo-grid button:hover{background:var(--paper)}
+.emo-empty{grid-column:1/-1;padding:18px 10px;text-align:center;color:var(--soft);font-size:15px;line-height:1.5}
+.emo-tabs button[data-cat="⭐ מועדפים"]{background:#fff3c4}
+.emo-tabs button[data-cat="⭐ מועדפים"].on{background:var(--ink)}
 
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
@@ -156,7 +161,7 @@ label{display:block;font-weight:700;margin:14px 0 5px;font-size:15px}
 <body>
 <header>
   <div class="wrap hbar">
-    <h1>👩‍🍳 ניהול המטבח של אמא</h1>
+    <h1><span id="admLogo">👩‍🍳</span> ניהול <span id="admTitle">המטבח של אמא</span></h1>
     <a href="index.html" target="_blank">צפייה באתר ↗</a>
   </div>
 </header>
@@ -389,11 +394,12 @@ function buildPanes(){
 }
 const FIELDS = ['title','description','ingredients','steps','tips'];
 const TAG_GROUPS = [
-  ['כשרות (אחד)', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
+  ['כשרות', [['kosher','כשר','✅'],['not_kosher','לא כשר','➖']]],
+  ['בשרי / חלבי / פרווה', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
   ['תזונה', [['gluten_free','ללא גלוטן','🌾'],['lactose_free','ללא לקטוז','🥛'],['sugar_free','ללא סוכר','🍬'],['nut_free','ללא אגוזים','🥜'],['egg_free','ללא ביצים','🥚'],['low_carb','דל פחמימות','🥗'],['healthy','בריא וקליל','💚']]],
   ['מיוחד', [['passover','כשר לפסח','🍷'],['freezer','מתאים להקפאה','❄️'],['kids','אהוב על ילדים','🧒'],['spicy','חריף','🌶️'],['easy','קל להכנה','👌'],['budget','חסכוני','💰'],['make_ahead','אפשר להכין מראש','⏰']]]
 ];
-const KASHRUT = ['meat','dairy','parve'];
+const EXCL = [['kosher','not_kosher'],['meat','dairy','parve']];
 const ALL_TAGS = TAG_GROUPS.flatMap(([, l]) => l.map(x => x[0]));
 let selCats = [], selTagsE = new Set();
 const recCatIds = r => (r.category_ids && r.category_ids.length) ? r.category_ids : (r.category_id ? [r.category_id] : []);
@@ -414,7 +420,7 @@ function renderTagChips(){
   $('#f_tags').querySelectorAll('[data-tg]').forEach(b => b.onclick = () => {
     const id = b.dataset.tg;
     if (selTagsE.has(id)) selTagsE.delete(id);
-    else { if (KASHRUT.includes(id)) KASHRUT.forEach(k => selTagsE.delete(k)); selTagsE.add(id); }
+    else { EXCL.forEach(g => { if (g.includes(id)) g.forEach(k => selTagsE.delete(k)); }); selTagsE.add(id); }
     renderTagChips();
   });
 }
@@ -730,6 +736,12 @@ function setPvPage(page){
 }
 document.querySelectorAll('[data-pvp]').forEach(b => b.onclick = () => setPvPage(b.dataset.pvp));
 function changed(){ renderDesign(); pushPreview(); }
+function applyAdminBrand(l){
+  if (!l) return;
+  $('#admLogo').innerHTML = l.logo_url ? `<img src="${esc(l.logo_url)}" alt="">` : esc(l.logo_emoji || '👩‍🍳');
+  $('#admTitle').textContent = (l.site_title || '').trim() || 'המטבח של אמא';
+  document.title = 'ניהול – ' + $('#admTitle').textContent;
+}
 $('#contactEmail').oninput = e => { look.contact_email = e.target.value.trim(); changed(); };
 $('#siteTitle').oninput = e => { look.site_title = e.target.value; changed(); };
 $('#siteSub').oninput = e => { look.site_subtitle = e.target.value; changed(); };
@@ -809,7 +821,7 @@ $('#saveDesign').onclick = async () => {
   try {
     await rpc('admin_save_settings', { p_theme: look.theme, p_decor: look.decor, p_tips: look.tips_style, p_contact: email,
       p_title: look.site_title.trim(), p_subtitle: (look.site_subtitle || '').trim(), p_logo_emoji: look.logo_emoji || '', p_logo_url: look.logo_url || '' });
-    savedLook = { ...look }; renderDesign(); toast('העיצוב נשמר – כל הגולשים רואים אותו עכשיו ✓');
+    savedLook = { ...look }; applyAdminBrand(look); renderDesign(); toast('העיצוב נשמר – כל הגולשים רואים אותו עכשיו ✓');
   } catch (e) { fail(e); }
   finally { btn.disabled = false; btn.textContent = '💾 שמירת העיצוב לאתר'; }
 };
@@ -834,11 +846,12 @@ const favList = () => Object.entries(emoCounts()).filter(([, n]) => n >= 2).sort
 function renderEmoji(){
   const p = $('#emojiPop');
   const favs = favList();
-  if (!emoCat) emoCat = favs.length ? FAV : 'אוכל';
-  const cats = (favs.length ? [FAV] : []).concat(Object.keys(EMOJI));
+  if (!emoCat) emoCat = FAV;
+  const cats = [FAV].concat(Object.keys(EMOJI));
   const list = emoCat === FAV ? favs : seg(EMOJI[emoCat] || '');
+  const emptyFav = emoCat === FAV && !favs.length;
   p.innerHTML = `<div class="emo-head"><div class="emo-tabs">${cats.map(k => `<button type="button" class="${k === emoCat ? 'on' : ''}" data-cat="${k}">${k === FAV ? k : seg(EMOJI[k])[0] + ' ' + k}</button>`).join('')}</div><button type="button" class="emo-x" title="סגירה">✕</button></div>
-    <div class="emo-grid">${list.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
+    <div class="emo-grid">${emptyFav ? '<div class="emo-empty">⭐ כאן יופיעו האימוג׳ים שבחרת יותר מפעם אחת – כדי שלא תצטרכי לחפש אותם שוב.</div>' : list.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`;
   p.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { emoCat = b.dataset.cat; renderEmoji(); });
   p.querySelector('.emo-x').onclick = () => p.classList.add('hidden');
   p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => insertEmoji(b.dataset.e));
@@ -866,6 +879,7 @@ document.addEventListener('click', ev => {
     if (!ok) { gate.innerHTML = '🔒 הקישור אינו תקין.'; return; }
     store.set('momfood_admin_key', KEY);
     buildPanes();
+    sb.from('site_settings').select('site_title,logo_emoji,logo_url').eq('id', 1).maybeSingle().then(({ data }) => applyAdminBrand(data));
     await loadAll();
     gate.classList.add('hidden'); $('#app').classList.remove('hidden');
   } catch (e) { console.error(e); gate.innerHTML = '⚠️ לא הצלחנו להתחבר. בדקי חיבור לאינטרנט ונסי שוב.<br><small>' + esc(e.message || '') + '</small>'; }
