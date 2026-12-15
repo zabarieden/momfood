@@ -107,7 +107,8 @@ img{max-width:100%;display:block}
 header{background:var(--card);border-bottom:3px double var(--line);position:sticky;top:0;z-index:20}
 .hbar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:200px;text-decoration:none;color:inherit}
-.brand .logo{font-size:34px}
+.brand .logo{font-size:34px;line-height:1;display:flex;align-items:center}
+.brand .logo img{height:46px;width:auto;max-width:90px;object-fit:contain;display:block}
 .brand h1{font-size:26px;color:var(--accent)}
 .brand small{display:block;color:var(--soft);font-size:14px}
 
@@ -122,6 +123,25 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:22px 0 8px}
 .chip{border:1.5px solid var(--line);background:var(--card);padding:7px 16px;border-radius:30px;font-weight:600;color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* מסננים */
+.ftools{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:4px 0 6px}
+.fbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 16px;border-radius:30px;font-weight:700}
+.fbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.fbtn .cnt{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--accent);color:var(--on);font-size:12px;margin-inline-start:6px;padding:0 5px}
+.sortsel{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:30px;font:inherit;font-weight:600}
+.fpanel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin:8px auto 4px;max-width:900px}
+.fgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.fgroup+.fgroup{border-top:1px solid var(--line)}
+.fgroup b{min-width:84px;font-size:14px;color:var(--soft)}
+.ftag{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:4px 12px;border-radius:20px;font-size:14px;font-weight:600}
+.ftag[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.fclear{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;margin-inline-start:auto}
+/* תגיות קטנות */
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:20px;background:color-mix(in srgb,var(--accent) 9%,var(--card));color:color-mix(in srgb,var(--accent) 80%,var(--ink));border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.pill.tg{background:color-mix(in srgb,var(--accent2) 14%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--accent2) 30%,transparent)}
+.cat-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 
 /* grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;padding:20px 0 60px}
@@ -150,6 +170,7 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 #detail{padding:22px 0 0}
 #reviewsSec{padding-bottom:40px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .sp{flex:1}
 .btn{border:1.5px solid var(--line);background:var(--card);padding:9px 18px;border-radius:30px;font-weight:700;color:var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .sheet{background:var(--card);border-radius:calc(var(--radius) + 4px);box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
@@ -309,15 +330,41 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
 .loading{text-align:center;padding:60px;color:var(--soft)}
 .hidden{display:none!important}
 
-/* PDF / print */
-.pdf-mode .no-pdf{display:none!important}
-.pdf-mode{box-shadow:none!important;border:0!important}
-.pdf-mode .cols{grid-template-columns:1fr 1.5fr!important}
-.pdf-mode .ing li,.pdf-mode .steps li{break-inside:avoid}
+/* ===== דף מתכון להדפסה / PDF ===== */
+#printArea{display:none}
+.psheet{--card:#fff;--paper:#fff;--ink:#2a2420;--soft:#5d544c;--line:color-mix(in srgb,var(--accent) 22%,#e8e2da);width:794px;background:#fff;color:var(--ink);font-family:var(--bf);font-size:15px;line-height:1.6;direction:rtl}
+.psheet .ph-band{background:var(--accent);color:var(--on);padding:16px 34px;display:flex;align-items:center;gap:12px}
+.psheet .ph-band .lg{font-size:30px;line-height:1;display:flex}
+.psheet .ph-band .lg img{height:40px;width:auto}
+.psheet .ph-band .bt{font-family:var(--hf);font-size:22px;font-weight:700;flex:1}
+.psheet .ph-band .bs{font-size:13px;opacity:.9}
+.psheet .pin{padding:24px 34px 10px}
+.psheet h1{font-family:var(--hf);font-size:34px;line-height:1.15;margin:0;color:color-mix(in srgb,var(--accent) 78%,#000)}
+.psheet .pdesc{color:var(--soft);font-size:16px;margin:6px 0 0}
+.psheet .pmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.psheet .pmeta span{border:1px solid var(--line);border-radius:20px;padding:2px 12px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--accent2) 10%,#fff)}
+.psheet .pimg{margin-top:16px;border-radius:14px;overflow:hidden;height:250px}
+.psheet .pimg img{width:100%;height:100%;object-fit:cover}
+.psheet .pdiv{display:flex;align-items:center;gap:10px;margin:20px 0 4px;color:var(--accent)}
+.psheet .pdiv::before,.psheet .pdiv::after{content:"";flex:1;height:1px;background:var(--line)}
+.psheet .pcols{display:grid;grid-template-columns:1fr 1.45fr;gap:28px;margin-top:6px}
+.psheet h2{font-family:var(--hf);font-size:21px;margin:0 0 8px;color:color-mix(in srgb,var(--accent) 78%,#000);border-bottom:2px solid var(--line);padding-bottom:4px}
+.psheet .ping{list-style:none;padding:0;margin:0}
+.psheet .ping li{display:flex;gap:9px;padding:5px 0;border-bottom:1px dotted var(--line);break-inside:avoid}
+.psheet .ping li::before{content:"";flex:0 0 14px;height:14px;border:1.5px solid var(--accent2);border-radius:4px;margin-top:4px}
+.psheet .ping li.h{font-weight:700;color:var(--accent);border:0;padding-top:10px}
+.psheet .ping li.h::before{display:none}
+.psheet .pst{list-style:none;padding:0;margin:0;counter-reset:s}
+.psheet .pst li{counter-increment:s;position:relative;padding:2px 0 12px;padding-inline-start:38px;break-inside:avoid}
+.psheet .pst li::before{content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.psheet .tips{margin-top:22px;break-inside:avoid;transform:none!important}
+.psheet .pfoot{margin:22px 34px 0;padding:10px 0 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--soft);font-size:12px}
 @media print{
-  header,footer,.toolbar,.no-pdf,.decor,.decor-bg,.garland,#reviewsSec,.a11y-btn,.a11y-panel{display:none!important}
+  @page{margin:10mm}
   body{background:#fff!important}
-  .sheet{box-shadow:none;border:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea .psheet{width:auto}
 }
 </style>
 </head>
@@ -330,11 +377,22 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
 <header>
   <div class="wrap hbar">
     <a class="brand" href="#" id="home" aria-label="המטבח של אמא – לדף הבית">
-      <span class="logo" aria-hidden="true">👩‍🍳</span>
-      <div><h1 data-t="title"></h1><small data-t="subtitle"></small></div>
+      <span class="logo" id="brandLogo" aria-hidden="true">👩‍🍳</span>
+      <div><h1 id="brandTitle">המטבח של אמא</h1><small id="brandSub">מתכונים באהבה</small></div>
     </a>
   </div>
 </header>
+<script>
+/* הכותרת והלוגו האחרונים (מהזיכרון) – כדי שלא יהבהבו */
+(function(){ try {
+  const q = new URLSearchParams(location.search), l = JSON.parse(localStorage.getItem('momfood_look') || '{}');
+  const t = q.get('preview') ? q.get('title') : l.title, sub = q.get('preview') ? q.get('sub') : l.sub, em = q.get('preview') ? q.get('emoji') : l.emoji, lg = q.get('preview') ? q.get('logo') : l.logo;
+  if (t) document.getElementById('brandTitle').textContent = t;
+  if (sub != null) document.getElementById('brandSub').textContent = sub;
+  const box = document.getElementById('brandLogo');
+  if (lg) { const i = new Image(); i.src = lg; i.alt = ''; box.replaceChildren(i); } else if (em) box.textContent = em;
+} catch(e) {} })();
+</script>
 <div class="garland top" id="garTop" aria-hidden="true"></div>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -345,6 +403,17 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
       <div class="search"><span aria-hidden="true">🔍</span><label class="sr" for="q">חיפוש מתכון</label><input id="q" type="search" autocomplete="off"></div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="סינון לפי קטגוריה"></div>
+    <div class="ftools">
+      <button type="button" class="fbtn" id="fBtn" aria-expanded="false" aria-controls="fPanel">🔎 סינון מתקדם<span class="cnt hidden" id="fCnt"></span></button>
+      <label class="sr" for="sortSel">מיון</label>
+      <select class="sortsel" id="sortSel">
+        <option value="new">↕ חדשים קודם</option>
+        <option value="rating">⭐ הכי אהובים</option>
+        <option value="quick">⏱ הכי מהירים</option>
+        <option value="name">א–ת לפי שם</option>
+      </select>
+    </div>
+    <div class="fpanel hidden" id="fPanel" role="region" aria-label="סינון מתקדם"></div>
     <div class="grid" id="grid" aria-live="polite"><div class="loading" data-t="loading"></div></div>
   </section>
   <section id="detail" class="hidden" aria-live="polite"></section>
@@ -360,7 +429,7 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
       <button type="button" data-modal="privacy">מדיניות פרטיות</button>
     </nav>
     <div class="credit">
-      <div><b>המטבח של אמא</b> · נעשה באהבה <span class="heart" aria-label="אהבה">❤</span></div>
+      <div><b id="footTitle">המטבח של אמא</b> · נעשה באהבה <span class="heart" aria-label="אהבה">❤</span></div>
       <div>© <span id="year"></span> חני מיכאלי · כל הזכויות שמורות</div>
     </div>
   </div>
@@ -382,6 +451,8 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
   </div>
   <div class="a11y-foot"><button type="button" id="a11yReset">↺ איפוס</button><button type="button" data-modal="a11y">הצהרת נגישות</button></div>
 </div>
+
+<div id="printArea" aria-hidden="true"></div>
 
 <dialog class="modal" id="modal" aria-labelledby="mTitle">
   <div class="mhead"><h2 id="mTitle"></h2><button type="button" class="mclose" id="mClose" aria-label="סגירת החלון">✕</button></div>
@@ -410,7 +481,15 @@ const store = {
 
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
 let ratings = {}, reviews = [], revRecipe = null, openReply = null, newRating = 0;
-let settings = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '' };
+let settings = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '', site_title: 'המטבח של אמא', site_subtitle: 'מתכונים באהבה', logo_emoji: '👩‍🍳', logo_url: '' };
+let selTags = new Set(), maxTime = 0, sortBy = 'new';
+const TAG_GROUPS = [
+  ['כשרות', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
+  ['תזונה', [['gluten_free','ללא גלוטן','🌾'],['lactose_free','ללא לקטוז','🥛'],['sugar_free','ללא סוכר','🍬'],['nut_free','ללא אגוזים','🥜'],['egg_free','ללא ביצים','🥚'],['low_carb','דל פחמימות','🥗'],['healthy','בריא וקליל','💚']]],
+  ['מיוחד', [['passover','כשר לפסח','🍷'],['freezer','מתאים להקפאה','❄️'],['kids','אהוב על ילדים','🧒'],['spicy','חריף','🌶️'],['easy','קל להכנה','👌'],['budget','חסכוני','💰'],['make_ahead','אפשר להכין מראש','⏰']]]
+];
+const TAGS = Object.fromEntries(TAG_GROUPS.flatMap(([, l]) => l.map(([id, name, ic]) => [id, { name, ic }])));
+const TIMES = [[15,'עד 15 דק׳'],[30,'עד 30 דק׳'],[60,'עד שעה']];
 const REACTS = ['👍','❤️','😋','😂','😮','👏'];
 const REACT_NAMES = {'👍':'אהבתי','❤️':'לב','😋':'טעים','😂':'מצחיק','😮':'וואו','👏':'כל הכבוד'};
 const DEVICE = (() => {
@@ -692,6 +771,16 @@ function applyTheme(id){
 const TIPS_STYLES = ['note','stripe','bubble','quote','paper','ribbon','soft','tag','chalk','elegant'];
 function applyTips(id){ document.documentElement.dataset.tips = TIPS_STYLES.includes(id) ? id : 'note'; }
 function applyLook(theme, decor, tips){ applyTheme(theme); applyDecor(decor); applyTips(tips); }
+function brandTitle(){ return (settings.site_title || '').trim() || T.title; }
+function logoHTML(){ return settings.logo_url ? `<img src="${esc(settings.logo_url)}" alt="" crossorigin="anonymous">` : esc(settings.logo_emoji || '👩‍🍳'); }
+function applyBrand(){
+  $('#brandTitle').textContent = brandTitle();
+  $('#brandSub').textContent = settings.site_subtitle ?? T.subtitle;
+  $('#brandLogo').innerHTML = logoHTML();
+  $('#footTitle').textContent = brandTitle();
+  $('#home').setAttribute('aria-label', brandTitle() + ' – לדף הבית');
+  document.title = current ? pick(current, 'title') + ' – ' + brandTitle() : brandTitle();
+}
 
 /* ================= כמויות ================= */
 const FR = {'½':.5,'⅓':1/3,'⅔':2/3,'¼':.25,'¾':.75,'⅛':.125};
@@ -730,16 +819,22 @@ function initTexts(){
   $('#year').textContent = new Date().getFullYear();
 }
 function catName(c){ return c ? (c.name_he || '') : ''; }
+function recipeCatIds(r){ const a = (r.category_ids && r.category_ids.length) ? r.category_ids : (r.category_id ? [r.category_id] : []); return a.slice(0, 3); }
+function recipeCats(r){ return recipeCatIds(r).map(id => cats.find(c => c.id === id)).filter(Boolean); }
+function catPills(r){ return recipeCats(r).map(c => `<span class="pill"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>`).join(''); }
+function tagPills(r, max){ const t = (r.tags || []).filter(x => TAGS[x]); return t.slice(0, max || t.length).map(x => `<span class="pill tg"><span aria-hidden="true">${TAGS[x].ic}</span> ${TAGS[x].name}</span>`).join(''); }
 function renderChips(){
   const el = $('#chips');
-  const used = new Set(recipes.map(r => r.category_id));
+  const used = new Set(recipes.flatMap(recipeCatIds));
   const list = cats.filter(c => used.has(c.id));
   el.innerHTML = `<button class="chip" aria-pressed="${activeCat==='all'}" data-c="all">${esc(t('all'))}</button>` +
     list.map(c => `<button class="chip" aria-pressed="${activeCat===c.id}" data-c="${c.id}"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</button>`).join('');
   el.querySelectorAll('.chip').forEach(b => b.onclick = () => { activeCat = b.dataset.c === 'all' ? 'all' : +b.dataset.c; renderChips(); renderGrid(); });
 }
 function matches(r){
-  if (activeCat !== 'all' && r.category_id !== activeCat) return false;
+  if (activeCat !== 'all' && !recipeCatIds(r).includes(activeCat)) return false;
+  for (const tg of selTags) if (!(r.tags || []).includes(tg)) return false;
+  if (maxTime && !(r.prep_minutes && r.prep_minutes <= maxTime)) return false;
   if (!query) return true;
   return ['title','description','ingredients','tips'].map(f => r[f+'_he']||'').join(' ').toLowerCase().includes(query);
 }
@@ -747,17 +842,20 @@ function renderGrid(){
   const el = $('#grid');
   if (!recipes.length && !cats.length) return;
   const list = recipes.filter(matches);
-  if (!list.length) { el.innerHTML = `<div class="empty">🍳<br>${esc(t('empty'))}</div>`; return; }
+  if (sortBy === 'rating') list.sort((a, b) => (ratings[b.id]?.avg_rating || 0) - (ratings[a.id]?.avg_rating || 0));
+  if (sortBy === 'quick') list.sort((a, b) => (a.prep_minutes || 9999) - (b.prep_minutes || 9999));
+  if (sortBy === 'name') list.sort((a, b) => pick(a,'title').localeCompare(pick(b,'title'), 'he'));
+  if (!list.length) { el.innerHTML = `<div class="empty">🍳<br>${esc(t('empty'))}${(selTags.size || maxTime) ? '<br><button class="fclear" type="button" onclick="clearFilters()">ניקוי המסננים</button>' : ''}</div>`; return; }
   el.innerHTML = list.map(r => {
-    const c = cats.find(x => x.id === r.category_id);
+    const c = recipeCats(r)[0];
     const rt = ratings[r.id];
     return `<a class="card" href="#/r/${r.id}">
       <div class="thumb">${r.image_url ? `<img loading="lazy" src="${esc(r.image_url)}" alt="${esc(pick(r,'title'))}">` : placeholder(c)}</div>
       <div class="body">
         <h3>${esc(pick(r,'title'))}</h3>
         <p>${esc(pick(r,'description'))}</p>
+        <div class="pills">${catPills(r)}${tagPills(r, 2)}</div>
         <div class="meta">
-          ${c ? `<span><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>` : ''}
           ${r.prep_minutes ? `<span><span aria-hidden="true">⏱</span> ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
           <span><span aria-hidden="true">🍽</span> ${r.servings} ${esc(t('servings'))}</span>
           ${rt ? `<span aria-label="דירוג ${rt.avg_rating} מתוך 5"><span aria-hidden="true">⭐</span> ${rt.avg_rating} (${rt.cnt})</span>` : ''}
@@ -766,6 +864,31 @@ function renderGrid(){
   }).join('');
 }
 $('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); renderGrid(); });
+
+/* ================= מסננים ================= */
+function renderFilters(){
+  const used = new Set(recipes.flatMap(r => r.tags || []));
+  const groups = TAG_GROUPS.map(([g, list]) => [g, list.filter(([id]) => used.has(id) || selTags.has(id))]).filter(([, l]) => l.length);
+  $('#fPanel').innerHTML = groups.map(([g, list]) => `<div class="fgroup"><b>${g}</b>${list.map(([id, name, ic]) =>
+      `<button type="button" class="ftag" data-tag="${id}" aria-pressed="${selTags.has(id)}"><span aria-hidden="true">${ic}</span> ${name}</button>`).join('')}</div>`).join('') +
+    `<div class="fgroup"><b>זמן הכנה</b>${TIMES.map(([m, n]) => `<button type="button" class="ftag" data-time="${m}" aria-pressed="${maxTime === m}">⏱ ${n}</button>`).join('')}
+      <button type="button" class="fclear" id="fClear">ניקוי הכל</button></div>`;
+  $('#fPanel').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
+    const id = b.dataset.tag;
+    if (selTags.has(id)) selTags.delete(id); else {
+      if (['meat','dairy','parve'].includes(id)) ['meat','dairy','parve'].forEach(k => selTags.delete(k));
+      selTags.add(id);
+    }
+    renderFilters(); renderGrid();
+  });
+  $('#fPanel').querySelectorAll('[data-time]').forEach(b => b.onclick = () => { const m = +b.dataset.time; maxTime = maxTime === m ? 0 : m; renderFilters(); renderGrid(); });
+  $('#fClear').onclick = clearFilters;
+  const n = selTags.size + (maxTime ? 1 : 0);
+  $('#fCnt').textContent = n; $('#fCnt').classList.toggle('hidden', !n);
+}
+function clearFilters(){ selTags.clear(); maxTime = 0; renderFilters(); renderGrid(); }
+$('#fBtn').onclick = () => { const p = $('#fPanel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden', !open); $('#fBtn').setAttribute('aria-expanded', open); };
+$('#sortSel').onchange = e => { sortBy = e.target.value; renderGrid(); };
 $('#home').onclick = e => { e.preventDefault(); location.hash = ''; };
 
 /* ================= דף מתכון ================= */
@@ -775,7 +898,7 @@ function getChecks(){ try { return JSON.parse(store.get(checksKey()) || '[]'); }
 function renderDetail(){
   const r = current, el = $('#detail');
   if (!r) { el.innerHTML = `<div class="toolbar"><button class="btn" id="back">${esc(t('back'))}</button></div><div class="empty">${esc(t('notFound'))}</div>`; $('#back').onclick = () => location.hash=''; return; }
-  const c = cats.find(x => x.id === r.category_id);
+  const c = recipeCats(r)[0];
   const f = curServ / r.servings;
   const checks = getChecks();
   const ings = lines(pick(r,'ingredients'));
@@ -784,12 +907,14 @@ function renderDetail(){
   el.innerHTML = `
     <div class="toolbar">
       <button class="btn" id="back">${esc(t('back'))}</button>
+      <span class="sp"></span>
+      <button class="btn" id="printBtn">🖨 הדפסה</button>
       <button class="btn primary" id="pdf">${esc(t('pdf'))}</button>
     </div>
     <article class="sheet" id="sheet">
       <div class="cover">${r.image_url ? `<img src="${esc(r.image_url)}" crossorigin="anonymous" alt="${esc(pick(r,'title'))}">` : placeholder(c)}</div>
       <div class="inner">
-        ${c ? `<span class="cat-tag"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>` : ''}
+        <div class="cat-tags">${recipeCats(r).map(c => `<span class="cat-tag"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>`).join('')}</div>
         <h2 id="rTitle" tabindex="-1">${esc(pick(r,'title'))}</h2>
         ${pick(r,'description') ? `<p class="desc">${esc(pick(r,'description'))}</p>` : ''}
         <div class="facts">
@@ -800,6 +925,7 @@ function renderDetail(){
             <button class="no-pdf" id="plus" aria-label="יותר מנות">+</button>
           </span>
         </div>
+        ${(r.tags || []).length ? `<div class="pills">${tagPills(r)}</div>` : ''}
         <div class="cols">
           <div>
             <h3 class="sec-title">${esc(t('ingredients'))} <button class="no-pdf" id="clear">${esc(t('clear'))}</button></h3>
@@ -832,29 +958,64 @@ function renderDetail(){
     li.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleIng(li); } };
   });
   $('#pdf').onclick = downloadPdf;
+  $('#printBtn').onclick = printRecipe;
+  document.title = pick(r, 'title') + ' – ' + brandTitle();
 }
 
+/* ================= הדפסה ו-PDF מעוצבים ================= */
+function printSheetHTML(r){
+  const f = curServ / r.servings;
+  const ings = lines(pick(r,'ingredients')), steps = lines(pick(r,'steps')), tips = pick(r,'tips');
+  const meta = [
+    r.prep_minutes ? `⏱ ${r.prep_minutes} ${t('minutes')}` : '',
+    `🍽 ${curServ} ${t('servings')}`,
+    ...recipeCats(r).map(c => `${c.emoji || ''} ${catName(c)}`),
+    ...(r.tags || []).filter(x => TAGS[x]).map(x => `${TAGS[x].ic} ${TAGS[x].name}`)
+  ].filter(Boolean);
+  const url = location.href.split('#')[0].split('?')[0];
+  return `<div class="psheet">
+    <div class="ph-band"><span class="lg">${logoHTML()}</span><div><div class="bt">${esc(brandTitle())}</div>${settings.site_subtitle ? `<div class="bs">${esc(settings.site_subtitle)}</div>` : ''}</div></div>
+    <div class="pin">
+      <h1>${esc(pick(r,'title'))}</h1>
+      ${pick(r,'description') ? `<p class="pdesc">${esc(pick(r,'description'))}</p>` : ''}
+      <div class="pmeta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+      ${r.image_url ? `<div class="pimg"><img src="${esc(r.image_url)}" crossorigin="anonymous" alt=""></div>` : ''}
+      <div class="pdiv" aria-hidden="true">✦</div>
+      <div class="pcols">
+        <div><h2>${esc(t('ingredients'))}</h2><ul class="ping">${ings.map(l => l.startsWith('#') ? `<li class="h">${esc(l.replace(/^#+\s*/, ''))}</li>` : `<li><span>${scaleLine(l, f)}</span></li>`).join('')}</ul></div>
+        <div><h2>${esc(t('steps'))}</h2><ol class="pst">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+      </div>
+      ${tips ? `<div class="tips"><span class="ti">💡</span><div><h3>${esc(t('tips'))}</h3><p>${esc(tips)}</p></div></div>` : ''}
+    </div>
+    <div class="pfoot"><span>© ${new Date().getFullYear()} ${esc(brandTitle())}</span><span dir="ltr">${esc(url)}</span></div>
+  </div>`;
+}
+const waitImages = el => Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(res => { i.onload = i.onerror = res; })));
+async function printRecipe(){
+  const area = $('#printArea');
+  area.innerHTML = printSheetHTML(current);
+  await waitImages(area);
+  window.print();
+}
 async function downloadPdf(){
-  const btn = $('#pdf'); const sheet = $('#sheet');
+  const btn = $('#pdf');
   const name = (pick(current,'title') || 'recipe').replace(/[\\/:*?"<>|]/g,'') + '.pdf';
-  if (typeof html2pdf === 'undefined') { window.print(); return; }
-  btn.disabled = true; const old = btn.textContent; btn.textContent = '...';
-  const clone = sheet.cloneNode(true);
-  clone.classList.add('pdf-mode');
-  clone.style.width = '800px';
-  clone.setAttribute('dir', 'rtl');
+  if (typeof html2pdf === 'undefined') { printRecipe(); return; }
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ מכין PDF...';
   const holder = document.createElement('div');
-  holder.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
-  holder.appendChild(clone); document.body.appendChild(holder);
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff;zoom:1';
+  holder.innerHTML = printSheetHTML(current);
+  document.body.appendChild(holder);
   try {
+    await waitImages(holder);
     await html2pdf().set({
-      margin: 8, filename: name,
+      margin: [0, 0, 8, 0], filename: name,
       image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#ffffff' },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['li', '.tips'] }
-    }).from(clone).save();
-  } catch (e) { console.error(e); window.print(); }
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['li', '.tips', 'h2', '.pimg'] }
+    }).from(holder.firstElementChild).save();
+  } catch (e) { console.error(e); printRecipe(); }
   finally { holder.remove(); btn.disabled = false; btn.textContent = old; }
 }
 
@@ -1080,6 +1241,7 @@ function route(){
     if (r) { if (revRecipe !== r.id) { reviews = []; renderReviews(); loadReviews(r.id); } else renderReviews(); }
   } else {
     current = null;
+    document.title = brandTitle();
     $('#detail').classList.add('hidden'); $('#reviewsSec').classList.add('hidden'); $('#list').classList.remove('hidden');
   }
 }
@@ -1090,9 +1252,10 @@ async function loadSettings(){
   if (PREVIEW) return;
   const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
   if (error || !data) { if (error) console.error(error); return; }
-  settings = data;
+  settings = Object.assign(settings, data);
   applyLook(data.theme, data.decor, data.tips_style);
-  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor, tips: data.tips_style }));
+  applyBrand();
+  store.set('momfood_look', JSON.stringify({ theme: data.theme, decor: data.decor, tips: data.tips_style, title: settings.site_title, sub: settings.site_subtitle, emoji: settings.logo_emoji, logo: settings.logo_url }));
 }
 async function load(){
   const [c, r] = await Promise.all([
@@ -1105,18 +1268,21 @@ async function load(){
     return;
   }
   cats = c.data; recipes = r.data;
-  renderChips(); renderGrid(); route();
+  renderChips(); renderFilters(); renderGrid(); route();
   loadRatings();
 }
 
 /* מצב תצוגה מקדימה (נפתח מתוך דף הניהול) */
 if (PREVIEW) {
   settings.contact_email = QS.get('contact') || '';
+  ['title:site_title','sub:site_subtitle','emoji:logo_emoji','logo:logo_url'].forEach(k => { const [q, f] = k.split(':'); if (QS.get(q) != null) settings[f] = QS.get(q); });
   applyLook(QS.get('theme') || 'notebook', QS.get('decor') || 'none', QS.get('tips') || 'note');
+  applyBrand();
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'momfood-look') return;
     applyLook(e.data.theme, e.data.decor, e.data.tips);
     if (typeof e.data.contact === 'string') settings.contact_email = e.data.contact;
+    if (e.data.brand) { Object.assign(settings, e.data.brand); applyBrand(); }
   });
 } else {
   let look = {}; try { look = JSON.parse(store.get('momfood_look') || '{}'); } catch(e) {}
