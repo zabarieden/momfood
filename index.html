@@ -125,12 +125,11 @@ header{background:var(--card);border-bottom:3px double var(--line);position:stic
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 
 /* מסננים */
-.ftools{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:4px 0 6px}
+.ftools{display:flex;gap:8px;justify-content:flex-start;align-items:center;flex-wrap:wrap;padding:4px 0 6px}
 .fbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 16px;border-radius:30px;font-weight:700}
 .fbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .fbtn .cnt{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--accent);color:var(--on);font-size:12px;margin-inline-start:6px;padding:0 5px}
-.sortsel{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:30px;font:inherit;font-weight:600}
-.fpanel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin:8px auto 4px;max-width:900px}
+.fpanel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;margin:8px 0 4px;max-width:900px}
 .fgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
 .fgroup+.fgroup{border-top:1px solid var(--line)}
 .fgroup b{min-width:84px;font-size:14px;color:var(--soft)}
@@ -360,11 +359,10 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
 .psheet .tips{margin-top:22px;break-inside:avoid;transform:none!important}
 .psheet .pfoot{margin:22px 34px 0;padding:10px 0 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--soft);font-size:12px}
 @media print{
-  @page{margin:10mm}
+  @page{size:A4;margin:0}
   body{background:#fff!important}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
-  #printArea .psheet{width:auto}
 }
 </style>
 </head>
@@ -405,13 +403,6 @@ html.a-cursor,html.a-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http:
     <div class="chips" id="chips" role="group" aria-label="סינון לפי קטגוריה"></div>
     <div class="ftools">
       <button type="button" class="fbtn" id="fBtn" aria-expanded="false" aria-controls="fPanel">🔎 סינון מתקדם<span class="cnt hidden" id="fCnt"></span></button>
-      <label class="sr" for="sortSel">מיון</label>
-      <select class="sortsel" id="sortSel">
-        <option value="new">↕ חדשים קודם</option>
-        <option value="rating">⭐ הכי אהובים</option>
-        <option value="quick">⏱ הכי מהירים</option>
-        <option value="name">א–ת לפי שם</option>
-      </select>
     </div>
     <div class="fpanel hidden" id="fPanel" role="region" aria-label="סינון מתקדם"></div>
     <div class="grid" id="grid" aria-live="polite"><div class="loading" data-t="loading"></div></div>
@@ -482,13 +473,15 @@ const store = {
 let cats = [], recipes = [], activeCat = 'all', query = '', current = null, curServ = 4;
 let ratings = {}, reviews = [], revRecipe = null, openReply = null, newRating = 0;
 let settings = { theme: 'notebook', decor: 'none', tips_style: 'note', contact_email: '', site_title: 'המטבח של אמא', site_subtitle: 'מתכונים באהבה', logo_emoji: '👩‍🍳', logo_url: '' };
-let selTags = new Set(), maxTime = 0, sortBy = 'new';
+let selTags = new Set(), maxTime = 0;
 const TAG_GROUPS = [
-  ['כשרות', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
+  ['כשרות', [['kosher','כשר','✅'],['not_kosher','לא כשר','➖']]],
+  ['בשרי / חלבי', [['meat','בשרי','🥩'],['dairy','חלבי','🧀'],['parve','פרווה','🌿']]],
   ['תזונה', [['gluten_free','ללא גלוטן','🌾'],['lactose_free','ללא לקטוז','🥛'],['sugar_free','ללא סוכר','🍬'],['nut_free','ללא אגוזים','🥜'],['egg_free','ללא ביצים','🥚'],['low_carb','דל פחמימות','🥗'],['healthy','בריא וקליל','💚']]],
   ['מיוחד', [['passover','כשר לפסח','🍷'],['freezer','מתאים להקפאה','❄️'],['kids','אהוב על ילדים','🧒'],['spicy','חריף','🌶️'],['easy','קל להכנה','👌'],['budget','חסכוני','💰'],['make_ahead','אפשר להכין מראש','⏰']]]
 ];
 const TAGS = Object.fromEntries(TAG_GROUPS.flatMap(([, l]) => l.map(([id, name, ic]) => [id, { name, ic }])));
+const EXCL = [['kosher','not_kosher'],['meat','dairy','parve']];
 const TIMES = [[15,'עד 15 דק׳'],[30,'עד 30 דק׳'],[60,'עד שעה']];
 const REACTS = ['👍','❤️','😋','😂','😮','👏'];
 const REACT_NAMES = {'👍':'אהבתי','❤️':'לב','😋':'טעים','😂':'מצחיק','😮':'וואו','👏':'כל הכבוד'};
@@ -842,9 +835,6 @@ function renderGrid(){
   const el = $('#grid');
   if (!recipes.length && !cats.length) return;
   const list = recipes.filter(matches);
-  if (sortBy === 'rating') list.sort((a, b) => (ratings[b.id]?.avg_rating || 0) - (ratings[a.id]?.avg_rating || 0));
-  if (sortBy === 'quick') list.sort((a, b) => (a.prep_minutes || 9999) - (b.prep_minutes || 9999));
-  if (sortBy === 'name') list.sort((a, b) => pick(a,'title').localeCompare(pick(b,'title'), 'he'));
   if (!list.length) { el.innerHTML = `<div class="empty">🍳<br>${esc(t('empty'))}${(selTags.size || maxTime) ? '<br><button class="fclear" type="button" onclick="clearFilters()">ניקוי המסננים</button>' : ''}</div>`; return; }
   el.innerHTML = list.map(r => {
     const c = recipeCats(r)[0];
@@ -867,8 +857,7 @@ $('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCa
 
 /* ================= מסננים ================= */
 function renderFilters(){
-  const used = new Set(recipes.flatMap(r => r.tags || []));
-  const groups = TAG_GROUPS.map(([g, list]) => [g, list.filter(([id]) => used.has(id) || selTags.has(id))]).filter(([, l]) => l.length);
+  const groups = TAG_GROUPS;
   $('#fPanel').innerHTML = groups.map(([g, list]) => `<div class="fgroup"><b>${g}</b>${list.map(([id, name, ic]) =>
       `<button type="button" class="ftag" data-tag="${id}" aria-pressed="${selTags.has(id)}"><span aria-hidden="true">${ic}</span> ${name}</button>`).join('')}</div>`).join('') +
     `<div class="fgroup"><b>זמן הכנה</b>${TIMES.map(([m, n]) => `<button type="button" class="ftag" data-time="${m}" aria-pressed="${maxTime === m}">⏱ ${n}</button>`).join('')}
@@ -876,7 +865,7 @@ function renderFilters(){
   $('#fPanel').querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
     const id = b.dataset.tag;
     if (selTags.has(id)) selTags.delete(id); else {
-      if (['meat','dairy','parve'].includes(id)) ['meat','dairy','parve'].forEach(k => selTags.delete(k));
+      EXCL.forEach(g => { if (g.includes(id)) g.forEach(k => selTags.delete(k)); });
       selTags.add(id);
     }
     renderFilters(); renderGrid();
@@ -888,7 +877,6 @@ function renderFilters(){
 }
 function clearFilters(){ selTags.clear(); maxTime = 0; renderFilters(); renderGrid(); }
 $('#fBtn').onclick = () => { const p = $('#fPanel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden', !open); $('#fBtn').setAttribute('aria-expanded', open); };
-$('#sortSel').onchange = e => { sortBy = e.target.value; renderGrid(); };
 $('#home').onclick = e => { e.preventDefault(); location.hash = ''; };
 
 /* ================= דף מתכון ================= */
@@ -991,9 +979,26 @@ function printSheetHTML(r){
   </div>`;
 }
 const waitImages = el => Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(res => { i.onload = i.onerror = res; })));
+/* בונה את דף ההדפסה ומרחיב אותו עד שכל המתכון נכנס בעמוד A4 אחד */
+async function buildFitSheet(){
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
+  holder.innerHTML = printSheetHTML(current);
+  document.body.appendChild(holder);
+  await waitImages(holder);
+  const sheet = holder.firstElementChild;
+  let w = 794;
+  sheet.style.width = w + 'px';
+  while (sheet.scrollHeight > w * 1.4142 - 12 && w < 1700) { w += 30; sheet.style.width = w + 'px'; }
+  return { holder, sheet, w };
+}
 async function printRecipe(){
+  const { holder, w } = await buildFitSheet();
+  holder.remove();
   const area = $('#printArea');
   area.innerHTML = printSheetHTML(current);
+  const sh = area.firstElementChild;
+  sh.style.width = w + 'px'; sh.style.zoom = 794 / w;
   await waitImages(area);
   window.print();
 }
@@ -1002,21 +1007,18 @@ async function downloadPdf(){
   const name = (pick(current,'title') || 'recipe').replace(/[\\/:*?"<>|]/g,'') + '.pdf';
   if (typeof html2pdf === 'undefined') { printRecipe(); return; }
   btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ מכין PDF...';
-  const holder = document.createElement('div');
-  holder.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff;zoom:1';
-  holder.innerHTML = printSheetHTML(current);
-  document.body.appendChild(holder);
+  let holder;
   try {
-    await waitImages(holder);
+    const fit = await buildFitSheet(); holder = fit.holder;
     await html2pdf().set({
-      margin: [0, 0, 8, 0], filename: name,
+      margin: 0, filename: name,
       image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      html2canvas: { scale: Math.max(1.5, 2 * 794 / fit.w), useCORS: true, backgroundColor: '#ffffff', width: fit.w, windowWidth: fit.w },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['li', '.tips', 'h2', '.pimg'] }
-    }).from(holder.firstElementChild).save();
+      pagebreak: { mode: [] }
+    }).from(fit.sheet).save();
   } catch (e) { console.error(e); printRecipe(); }
-  finally { holder.remove(); btn.disabled = false; btn.textContent = old; }
+  finally { if (holder) holder.remove(); btn.disabled = false; btn.textContent = old; }
 }
 
 /* ================= ביקורות ================= */
