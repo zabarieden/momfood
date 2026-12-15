@@ -812,9 +812,9 @@ function initTexts(){
   $('#year').textContent = new Date().getFullYear();
 }
 function catName(c){ return c ? (c.name_he || '') : ''; }
-function recipeCatIds(r){ const a = (r.category_ids && r.category_ids.length) ? r.category_ids : (r.category_id ? [r.category_id] : []); return a.slice(0, 3); }
+function recipeCatIds(r){ return (r.category_ids && r.category_ids.length) ? r.category_ids : (r.category_id ? [r.category_id] : []); }
 function recipeCats(r){ return recipeCatIds(r).map(id => cats.find(c => c.id === id)).filter(Boolean); }
-function catPills(r){ return recipeCats(r).map(c => `<span class="pill"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>`).join(''); }
+function catPills(r, max){ const l = recipeCats(r), show = max ? l.slice(0, max) : l; return show.map(c => `<span class="pill"><span aria-hidden="true">${esc(c.emoji||'')}</span> ${esc(catName(c))}</span>`).join('') + (l.length > show.length ? `<span class="pill">+${l.length - show.length}</span>` : ''); }
 function tagPills(r, max){ const t = (r.tags || []).filter(x => TAGS[x]); return t.slice(0, max || t.length).map(x => `<span class="pill tg"><span aria-hidden="true">${TAGS[x].ic}</span> ${TAGS[x].name}</span>`).join(''); }
 function renderChips(){
   const el = $('#chips');
@@ -844,7 +844,7 @@ function renderGrid(){
       <div class="body">
         <h3>${esc(pick(r,'title'))}</h3>
         <p>${esc(pick(r,'description'))}</p>
-        <div class="pills">${catPills(r)}${tagPills(r, 2)}</div>
+        <div class="pills">${catPills(r, 3)}${tagPills(r, 2)}</div>
         <div class="meta">
           ${r.prep_minutes ? `<span><span aria-hidden="true">⏱</span> ${r.prep_minutes} ${esc(t('minutes'))}</span>` : ''}
           <span><span aria-hidden="true">🍽</span> ${r.servings} ${esc(t('servings'))}</span>
